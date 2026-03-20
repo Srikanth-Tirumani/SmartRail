@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="dashboard-container">
+
+    <h1 class="dashboard-title">🚆 Welcome, {{ session.get("username", "User") }}!</h1>
+
+    <!-- Stats Cards -->
+    <div class="dash-stats-grid">
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon" style="background: linear-gradient(135deg, #2a9d8f, #1f776b);">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+            <div class="dash-stat-info">
+                <h2>{{ total_bookings }}</h2>
+                <p>Total Bookings</p>
+            </div>
+        </div>
+
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="dash-stat-info">
+                <h2>{{ upcoming }}</h2>
+                <p>Upcoming Trips</p>
+            </div>
+        </div>
+
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon" style="background: linear-gradient(135deg, #e63946, #c1121f);">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="dash-stat-info">
+                <h2>{{ cancelled }}</h2>
+                <p>Cancelled</p>
+            </div>
+        </div>
+
+        <div class="dash-stat-card">
+            <div class="dash-stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <div class="dash-stat-info">
+                <h2>₹{{ total_spent }}</h2>
+                <p>Total Spent</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wallet & Loyalty Row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;">
+        <div
+            style="background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(139,92,246,0.15));border:1px solid rgba(99,102,241,0.3);border-radius:12px;padding:18px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <div style="font-size:13px;color:#94a3b8;">💳 Wallet Balance</div>
+                <div style="font-size:1.4rem;font-weight:700;color:#a5b4fc;">₹{{ user.wallet_balance|round(2) }}</div>
+            </div>
+            <a href="/wallet" class="btn" style="padding:8px 14px;font-size:13px;">Add Money</a>
+        </div>
+        <div
+            style="background:linear-gradient(135deg,rgba(251,191,36,0.15),rgba(245,158,11,0.1));border:1px solid rgba(251,191,36,0.3);border-radius:12px;padding:18px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <div style="font-size:13px;color:#94a3b8;">🏆 Loyalty Points</div>
+                <div style="font-size:1.4rem;font-weight:700;color:#fbbf24;">{{ user.loyalty_points }} pts</div>
+                <div style="font-size:11px;color:#64748b;">= ₹{{ (user.loyalty_points / 10)|round(1) }} value</div>
+            </div>
+            <span style="font-size:2rem;">⭐</span>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <h3 class="dash-section-title">⚡ Quick Actions</h3>
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <div class="card-icon">🔍</div>
+            <h3>Search Trains</h3>
+            <p>Find trains between cities easily.</p>
+            <a href="/search" class="dashboard-btn">Search</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">📜</div>
+            <h3>Booking History</h3>
+            <p>View and manage your past bookings.</p>
+            <a href="/history" class="dashboard-btn">View</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">🎫</div>
+            <h3>Check PNR</h3>
+            <p>Track ticket status instantly.</p>
+            <a href="/pnr" class="dashboard-btn">Check</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">📅</div>
+            <h3>Train Schedule</h3>
+            <p>View complete train timetable.</p>
+            <a href="/schedule" class="dashboard-btn">View</a>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-icon">💳</div>
+            <h3>My Wallet</h3>
+            <p>Add money & view transactions.</p>
+            <a href="/wallet" class="dashboard-btn">Open</a>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-icon">🚦</div>
+            <h3>Live Status</h3>
+            <p>Check real-time train status.</p>
+            <a href="/live_status" class="dashboard-btn">Check</a>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    {% if recent_bookings %}
+    <h3 class="dash-section-title">📋 Recent Bookings</h3>
+    <div class="recent-bookings-table">
+        <table>
+            <tr>
+                <th>PNR</th>
+                <th>Train</th>
+                <th>Route</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+            {% for item in recent_bookings %}
+            <tr>
+                <td><strong>{{ item.booking.pnr }}</strong></td>
+                <td>{{ item.train_name }}</td>
+                <td>{{ item.route }}</td>
+                <td>{{ item.booking.journey_date }}</td>
+                <td>
+                    {% if item.booking.status == 'CONFIRMED' %}
+                    <span class="status-badge confirmed">Confirmed</span>
+                    {% elif item.booking.status == 'CANCELLED' %}
+                    <span class="status-badge cancelled">Cancelled</span>
+                    {% elif item.booking.status.startswith('WL') %}
+                    <span class="status-badge" style="background:rgba(251,191,36,0.2);color:#f59e0b;">{{
+                        item.booking.status }}</span>
+                    {% else %}
+                    <span class="status-badge" style="background:rgba(100,116,139,0.2);color:#94a3b8;">{{
+                        item.booking.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

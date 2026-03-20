@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/payment.css') }}">
+<script defer src="{{ url_for('static', filename='js/payment.js') }}"></script>
+
+<div class="payment-container">
+
+    <!-- Booking Summary -->
+    <div class="summary-card">
+        <h2>Booking Summary</h2>
+
+        <div class="summary-grid">
+            <p><strong>Train:</strong> {{ train.train_name }}</p>
+            <p><strong>Route:</strong> {{ train.source }} → {{ train.destination }}</p>
+            <p><strong>Date:</strong> {{ booking.journey_date }}</p>
+            <p><strong>Passenger:</strong> {{ booking.passenger_name }}</p>
+            <p><strong>Seat:</strong> {{ booking.seat_number }}</p>
+            <p><strong>Class:</strong> {{ booking.class_type }}</p>
+            <p><strong>PNR:</strong> {{ booking.pnr }}</p>
+            <p class="fare"><strong>Total Fare:</strong> ₹{{ booking.fare_paid }}</p>
+        </div>
+    </div>
+
+    <!-- Payment Section -->
+    <div class="payment-card">
+
+        <h3>Pay Securely via UPI</h3>
+
+        <div class="countdown">
+            Complete payment in <span id="timer">05:00</span>
+        </div>
+
+        <div class="payment-options">
+
+            <label>
+                <input type="radio" name="method" value="upi" checked>
+                UPI ID
+            </label>
+
+            <input type="text" id="upiId" placeholder="example@bank">
+
+           <div class="apps">
+
+    <!-- Google Pay -->
+    <label class="app-option">
+        <input type="radio" name="paymentApp" value="GPay" required>
+        <div class="app-card">
+            <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/googlepay.svg"
+                 alt="Google Pay">
+            <span>Google Pay</span>
+        </div>
+    </label>
+
+    <!-- PhonePe -->
+    <label class="app-option">
+        <input type="radio" name="paymentApp" value="PhonePe">
+        <div class="app-card">
+            <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/phonepe.svg"
+                 alt="PhonePe">
+            <span>PhonePe</span>
+        </div>
+    </label>
+
+    <!-- Paytm -->
+    <label class="app-option">
+        <input type="radio" name="paymentApp" value="Paytm">
+        <div class="app-card">
+            <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/paytm.svg"
+                 alt="Paytm">
+            <span>Paytm</span>
+        </div>
+    </label>
+
+</div>
+
+
+            <div class="qr-section">
+                <img src="{{ url_for('static', filename='images/paymentscaner.jpeg') }}" alt="QR Code">
+                <small>Scan & Pay</small>
+            </div>
+
+        </div>
+
+        <form method="POST">
+            <button class="pay-btn">Pay Now</button>
+        </form>
+
+        <div class="processing hidden" id="processingBox">
+            <div class="spinner"></div>
+            Processing Payment...
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="success-box hidden" id="successBox">
+            <div class="checkmark">✔</div>
+            <h3>Payment Successful</h3>
+            <p>Transaction ID: <span id="txnId"></span></p>
+            <p id="txnTime"></p>
+
+            <a href="/history" class="btn-success">Download Ticket</a>
+            <a href="/dashboard" class="btn-secondary">Go to Dashboard</a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

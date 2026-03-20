@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width:800px;margin:0 auto;padding:20px;">
+    <h2 style="margin-bottom:6px;">💳 My Wallet</h2>
+    <p style="color:#94a3b8;margin-bottom:24px;">Add money, pay for tickets, and receive refunds.</p>
+
+    <!-- Balance Card -->
+    <div
+        style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:16px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden;">
+        <div
+            style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,0.08);border-radius:50%;">
+        </div>
+        <div
+            style="position:absolute;bottom:-20px;left:-20px;width:80px;height:80px;background:rgba(255,255,255,0.06);border-radius:50%;">
+        </div>
+        <p style="color:rgba(255,255,255,0.75);margin:0 0 4px;font-size:14px;">Available Balance</p>
+        <h1 style="margin:0;font-size:2.5rem;color:#fff;">₹{{ user.wallet_balance|round(2) }}</h1>
+        <p style="color:rgba(255,255,255,0.6);margin:8px 0 0;font-size:13px;">🏆 Loyalty Points: {{ user.loyalty_points
+            }} pts (= ₹{{ (user.loyalty_points / 10)|round(1) }} value)</p>
+    </div>
+
+    <!-- Add Money Form -->
+    <div
+        style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 14px;">➕ Add Money</h3>
+        <form method="POST" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input type="number" name="amount" placeholder="Enter amount (₹)" min="1" max="10000" step="1" required
+                style="flex:1;min-width:180px;">
+            <button type="submit" class="btn"
+                style="padding:10px 20px;background:linear-gradient(135deg,#22c55e,#16a34a);">
+                💰 Add to Wallet
+            </button>
+        </form>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            {% for amt in [100, 200, 500, 1000, 2000] %}
+            <button onclick="document.querySelector('[name=amount]').value={{ amt }}"
+                style="background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);color:#a5b4fc;border-radius:20px;padding:4px 12px;font-size:13px;cursor:pointer;">
+                +₹{{ amt }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- QR Scanner / UPI Pay Section -->
+    <div
+        style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 4px;">📲 Scan & Pay via UPI</h3>
+        <p style="color:#64748b;font-size:13px;margin:0 0 16px;">Add money instantly by scanning the QR code below</p>
+
+        <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;">
+
+            <!-- QR Code -->
+            <div style="text-align:center;flex-shrink:0;">
+                <div
+                    style="background:#fff;border-radius:12px;padding:10px;display:inline-block;box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+                    <img src="{{ url_for('static', filename='images/paymentscaner.jpeg') }}" alt="UPI QR Code"
+                        style="width:160px;height:160px;object-fit:contain;display:block;border-radius:6px;">
+                </div>
+                <div style="margin-top:8px;font-size:11px;color:#64748b;">Scan with any UPI app</div>
+            </div>
+
+            <!-- UPI Details -->
+            <div style="flex:1;min-width:200px;">
+                <!-- Supported Apps -->
+                <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+                    {% for app, color, icon in [('GPay','#4285F4','G'), ('PhonePe','#5f259f','P'),
+                    ('Paytm','#00B9F3','T'), ('BHIM','#ff6600','B')] %}
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                        <div
+                            style="width:40px;height:40px;border-radius:10px;background:{{ color }};display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;">
+                            {{ icon }}</div>
+                        <span style="font-size:10px;color:#64748b;">{{ app }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- UPI ID -->
+                <div
+                    style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25);border-radius:10px;padding:12px;">
+                    <div style="font-size:11px;color:#6366f1;font-weight:700;letter-spacing:0.8px;margin-bottom:6px;">
+                        UPI ID</div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span id="upiIdText"
+                            style="font-size:15px;font-weight:700;color:#e2e8f0;letter-spacing:0.5px;">smartrail@upi</span>
+                        <button onclick="copyUPI()" title="Copy UPI ID"
+                            style="background:rgba(99,102,241,0.2);border:1px solid rgba(99,102,241,0.3);color:#a5b4fc;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;transition:all 0.2s;"
+                            id="copyBtn">
+                            📋 Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Amount hint -->
+                <div
+                    style="margin-top:12px;padding:10px 12px;background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.2);border-radius:8px;font-size:12px;color:#4ade80;">
+                    ✅ After payment, click <strong>Add to Wallet</strong> above to update your balance.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div
+        style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px;">
+        <h3 style="margin:0 0 14px;">📜 Transaction History</h3>
+        {% if transactions %}
+        <div style="display:flex;flex-direction:column;gap:8px;">
+            {% for tx in transactions %}
+            <div
+                style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(255,255,255,0.03);border-radius:10px;border-left:3px solid {% if tx.tx_type == 'credit' %}#22c55e{% else %}#ef4444{% endif %};">
+                <div>
+                    <div style="font-size:14px;font-weight:500;">{{ tx.description }}</div>
+                    <div style="font-size:11px;color:#64748b;">{{ tx.created_at.strftime('%d %b %Y, %I:%M %p') if
+                        tx.created_at else '' }}</div>
+                </div>
+                <div
+                    style="font-weight:700;font-size:1.05rem;color:{% if tx.tx_type == 'credit' %}#22c55e{% else %}#ef4444{% endif %};">
+                    {% if tx.tx_type == 'credit' %}+{% else %}-{% endif %}₹{{ tx.amount|round(2) }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center;color:#64748b;padding:30px;">
+            No transactions yet. Add money to get started!
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function copyUPI() {
+        const text = document.getElementById('upiIdText').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copyBtn');
+            btn.innerText = '✅ Copied!';
+            btn.style.color = '#4ade80';
+            setTimeout(() => { btn.innerHTML = '📋 Copy'; btn.style.color = '#a5b4fc'; }, 2000);
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>🚆 SmartRail Admin Dashboard</h2>
+
+<!-- ================= DASHBOARD STATS ================= -->
+
+<div class="admin-stats">
+
+    <div class="stat-card">
+        <h3><i class="fas fa-users"></i> Total Users</h3>
+        <p>{{ total_users }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3><i class="fas fa-train"></i> Total Trains</h3>
+        <p>{{ total_trains }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3><i class="fas fa-ticket-alt"></i> Total Bookings</h3>
+        <p>{{ total_bookings }}</p>
+    </div>
+
+    <div class="stat-card revenue">
+        <h3><i class="fas fa-rupee-sign"></i> Total Revenue</h3>
+        <p>₹{{ total_revenue }}</p>
+    </div>
+
+</div>
+
+<!-- Admin Quick Links -->
+<div class="admin-actions">
+    <a href="/admin/users" class="btn"><i class="fas fa-users-cog"></i> Manage Users</a>
+    <a href="/admin/export_bookings" class="btn" style="background:#2a9d8f;">
+        <i class="fas fa-file-csv"></i> Export CSV
+    </a>
+    <a href="/admin/analytics" class="btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);">
+        <i class="fas fa-chart-bar"></i> Analytics Dashboard
+    </a>
+    <a href="/live_status" class="btn" style="background:#0f172a;border:1px solid #334155;">
+        <i class="fas fa-broadcast-tower"></i> Live Status
+    </a>
+</div>
+
+<hr>
+
+<!-- ================= ADD TRAIN SECTION ================= -->
+
+<h3>Add New Train</h3>
+
+<div class="admin-form">
+    <form method="POST">
+        <input type="text" name="train_number" placeholder="Train Number (e.g., 12345)">
+        <input type="text" name="name" placeholder="Train Name" required>
+        <input type="text" name="source" placeholder="Source" required>
+        <input type="text" name="destination" placeholder="Destination" required>
+        <input type="text" name="departure" placeholder="Departure Time (e.g., 06:00 AM)" required>
+        <input type="text" name="arrival" placeholder="Arrival Time (e.g., 02:00 PM)" required>
+        <input type="number" name="seats" placeholder="Total Seats" required>
+        <input type="number" step="0.01" name="fare" placeholder="Fare (₹)" required>
+        <input type="text" name="running_days" placeholder="Running Days (Mon,Tue,Wed...)"
+            value="Mon,Tue,Wed,Thu,Fri,Sat,Sun">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;">
+            <input type="number" name="seats_general" placeholder="General" min="0">
+            <input type="number" name="seats_sleeper" placeholder="Sleeper" min="0">
+            <input type="number" name="seats_3ac" placeholder="3AC" min="0">
+            <input type="number" name="seats_2ac" placeholder="2AC" min="0">
+            <input type="number" name="seats_1ac" placeholder="1AC" min="0">
+        </div>
+        <small style="color:#64748b;">Per-class seats: General / Sleeper / 3AC / 2AC / 1AC</small>
+        <button class="btn">Add Train</button>
+    </form>
+</div>
+
+<hr>
+
+<!-- ================= TRAIN MANAGEMENT ================= -->
+
+<h3>Train Management</h3>
+
+<div class="admin-table">
+    <table>
+        <tr>
+            <th>No.</th>
+            <th>Train Name</th>
+            <th>Route</th>
+            <th>Time</th>
+            <th>Seats</th>
+            <th>Fare</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for train in trains %}
+        <tr>
+            <td>{{ train.train_number or "—" }}</td>
+            <td>{{ train.train_name }}</td>
+            <td>{{ train.source }} → {{ train.destination }}</td>
+            <td>{{ train.departure }} - {{ train.arrival }}</td>
+            <td>{{ train.available_seats }}/{{ train.total_seats }}</td>
+            <td>₹{{ train.fare }}</td>
+            <td>
+                {% if train.live_status == 'On Time' %}
+                <span style="color:#22c55e;font-size:12px;">✅ On Time</span>
+                {% elif train.live_status == 'Cancelled' %}
+                <span style="color:#ef4444;font-size:12px;">❌ Cancelled</span>
+                {% else %}
+                <span style="color:#f59e0b;font-size:12px;">⚠️ +{{ train.delay_minutes }}m</span>
+                {% endif %}
+                <form method="POST" action="/admin/set_status/{{ train.id }}"
+                    style="margin-top:4px;display:flex;gap:3px;flex-wrap:wrap;">
+                    <select name="live_status" style="font-size:11px;padding:2px;">
+                        <option value="On Time">On Time</option>
+                        <option value="Delayed">Delayed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <input type="number" name="delay_minutes" placeholder="min" min="0"
+                        style="width:45px;font-size:11px;padding:2px;">
+                    <button
+                        style="font-size:11px;padding:2px 6px;background:#6366f1;color:#fff;border:none;border-radius:4px;cursor:pointer;">Set</button>
+                </form>
+            </td>
+            <td>
+                <a href="/edit_train/{{ train.id }}" class="btn"
+                    style="background:#3b82f6;font-size:12px;padding:5px 9px;">Edit</a>
+                <a href="/delete_train/{{ train.id }}" class="btn danger" style="font-size:12px;padding:5px 9px;"
+                    onclick="return confirm('Delete this train?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+</div>
+
+<hr>
+
+<!-- ================= JOURNEY DATE FILTER ================= -->
+
+<h3>Filter Bookings By Journey Date</h3>
+
+<form method="GET" class="admin-form" style="display:flex; gap:10px; align-items:center;">
+    <input type="date" name="date" value="{{ date_filter }}">
+    <button class="btn">Filter</button>
+    {% if date_filter %}
+    <a href="/admin" class="btn" style="background:#555;">Clear</a>
+    {% endif %}
+</form>
+
+<hr>
+
+<!-- ================= BOOKING MANAGEMENT ================= -->
+
+<h3>
+    All Bookings
+    {% if date_filter %}
+    <small style="color: #2a9d8f;"> — Filtered: {{ date_filter }}</small>
+    {% endif %}
+</h3>
+
+<div class="admin-table">
+    <table>
+        <tr>
+            <th>PNR</th>
+            <th>Passenger</th>
+            <th>Journey Date</th>
+            <th>Class</th>
+            <th>Seat</th>
+            <th>Fare</th>
+            <th>Status</th>
+        </tr>
+
+        {% for booking in bookings %}
+        <tr>
+            <td>{{ booking.pnr }}</td>
+            <td>{{ booking.passenger_name }}</td>
+            <td>{{ booking.journey_date }}</td>
+            <td>{{ booking.class_type }}</td>
+            <td>{{ booking.seat_number }}</td>
+            <td>₹{{ booking.fare_paid }}</td>
+            <td>
+                {% if booking.status == "CONFIRMED" %}
+                <span class="status confirmed">CONFIRMED</span>
+                {% else %}
+                <span class="status cancelled">CANCELLED</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+</div>
+
+{% if not bookings %}
+<div class="no-bookings" style="margin-top:20px;">
+    <p>No bookings found{% if date_filter %} for {{ date_filter }}{% endif %}.</p>
+</div>
+{% endif %}
+
+<!-- ================= RECENT FEEDBACK ================= -->
+{% if contacts %}
+<hr>
+<h3><i class="fas fa-envelope"></i> Recent Feedback</h3>
+<div class="admin-table">
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Subject</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+        {% for c in contacts %}
+        <tr>
+            <td>{{ c.name }}</td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.subject }}</td>
+            <td>{{ c.submitted_at }}</td>
+            <td><span class="status confirmed">{{ c.status }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}

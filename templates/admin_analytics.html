@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width:1100px;margin:0 auto;padding:20px;">
+    <h2 style="margin-bottom:4px;">📊 Analytics Dashboard</h2>
+    <p style="color:#94a3b8;margin-bottom:24px;">Business intelligence for SmartRail operations.</p>
+
+    <!-- Stat Cards -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px;">
+        <div
+            style="background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(139,92,246,0.2));border:1px solid rgba(99,102,241,0.3);border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#94a3b8;">Total Revenue</div>
+            <div style="font-size:1.6rem;font-weight:700;color:#a5b4fc;">₹{{ "{:,.0f}".format(total_revenue) }}</div>
+        </div>
+        <div
+            style="background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(16,185,129,0.2));border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#94a3b8;">Total Bookings</div>
+            <div style="font-size:1.6rem;font-weight:700;color:#4ade80;">{{ total_bookings }}</div>
+        </div>
+        <div
+            style="background:linear-gradient(135deg,rgba(59,130,246,0.2),rgba(99,102,241,0.2));border:1px solid rgba(59,130,246,0.3);border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#94a3b8;">Confirmed</div>
+            <div style="font-size:1.6rem;font-weight:700;color:#60a5fa;">{{ confirmed_count }}</div>
+        </div>
+        <div
+            style="background:linear-gradient(135deg,rgba(239,68,68,0.2),rgba(220,38,38,0.2));border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#94a3b8;">Cancellation Rate</div>
+            <div style="font-size:1.6rem;font-weight:700;color:#f87171;">{{ cancel_pct }}%</div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px;">
+        <!-- Monthly Revenue -->
+        <div
+            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px;">
+            <h3 style="margin:0 0 16px;font-size:15px;color:#e2e8f0;">📈 Monthly Revenue</h3>
+            <canvas id="revenueChart" height="200"></canvas>
+        </div>
+        <!-- Cancellation Doughnut -->
+        <div
+            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px;display:flex;flex-direction:column;align-items:center;">
+            <h3 style="margin:0 0 16px;font-size:15px;color:#e2e8f0;">🎯 Booking Split</h3>
+            <canvas id="cancelChart" style="max-width:200px;"></canvas>
+            <div style="margin-top:12px;font-size:13px;color:#94a3b8;text-align:center;">
+                ✅ {{ confirm_pct }}% Confirmed &nbsp;|&nbsp; ❌ {{ cancel_pct }}% Cancelled
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <!-- Top Routes -->
+        <div
+            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px;">
+            <h3 style="margin:0 0 16px;font-size:15px;color:#e2e8f0;">🗺️ Most Popular Routes</h3>
+            <canvas id="routeChart" height="220"></canvas>
+        </div>
+        <!-- Peak Booking Hours -->
+        <div
+            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px;">
+            <h3 style="margin:0 0 16px;font-size:15px;color:#e2e8f0;">⏱️ Peak Booking Hours</h3>
+            <canvas id="hourChart" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const chartDefaults = {
+        color: '#94a3b8',
+        borderColor: 'rgba(255,255,255,0.1)',
+        gridColor: 'rgba(255,255,255,0.06)'
+    };
+    Chart.defaults.color = chartDefaults.color;
+
+    // Monthly Revenue
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: {
+            labels: {{ revenue_labels| tojson }},
+        datasets: [{
+            label: 'Revenue (₹)',
+            data: {{ revenue_data| tojson }},
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99,102,241,0.15)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#6366f1',
+        pointRadius: 5
+        }]
+    },
+        options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { color: chartDefaults.gridColor } },
+            y: {
+                grid: { color: chartDefaults.gridColor }, beginAtZero: true,
+                ticks: { callback: v => '₹' + v }
+            }
+        }
+    }
+});
+
+    // Cancellation Doughnut
+    new Chart(document.getElementById('cancelChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Confirmed', 'Cancelled'],
+            datasets: [{
+                data: [{{ confirm_pct }}, {{ cancel_pct }}],
+        backgroundColor: ['rgba(34,197,94,0.8)', 'rgba(239,68,68,0.8)'],
+        borderColor: ['#22c55e', '#ef4444'],
+        borderWidth: 2
+    }]
+    },
+        options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        cutout: '65%'
+    }
+});
+
+    // Popular Routes Bar
+    new Chart(document.getElementById('routeChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ route_labels| tojson }},
+        datasets: [{
+            label: 'Bookings',
+            data: {{ route_data| tojson }},
+        backgroundColor: 'rgba(99,102,241,0.7)',
+        borderColor: '#6366f1',
+        borderWidth: 1,
+        borderRadius: 6
+        }]
+    },
+        options: {
+        responsive: true,
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { color: chartDefaults.gridColor } },
+            y: { grid: { color: chartDefaults.gridColor } }
+        }
+    }
+});
+
+    // Peak Hours Bar
+    new Chart(document.getElementById('hourChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ hour_labels| tojson }},
+        datasets: [{
+            label: 'Bookings',
+            data: {{ hour_data| tojson }},
+        backgroundColor: 'rgba(139,92,246,0.7)',
+        borderColor: '#8b5cf6',
+        borderWidth: 1,
+        borderRadius: 4
+        }]
+    },
+        options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { color: chartDefaults.gridColor }, ticks: { maxRotation: 90 } },
+            y: { grid: { color: chartDefaults.gridColor }, beginAtZero: true }
+        }
+    }
+});
+</script>
+
+{% endblock %}

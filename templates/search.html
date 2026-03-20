@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="search-hero">
+    <h1>🚆 Find Your Perfect Journey</h1>
+    <p>Search trains across India with ease</p>
+</div>
+
+<!-- POPULAR ROUTES -->
+<h3 class="section-title">🔥 Popular Routes</h3>
+
+<div class="route-grid">
+    <!-- 24 Popular Routes -->
+    <button onclick="setRoute('Hyderabad','Bangalore')" class="route-btn">Hyderabad → Bangalore</button>
+    <button onclick="setRoute('Mumbai','Delhi')" class="route-btn">Mumbai → Delhi</button>
+    <button onclick="setRoute('Hyderabad','Chennai')" class="route-btn">Hyderabad → Chennai</button>
+    <button onclick="setRoute('Bangalore','Chennai')" class="route-btn">Bangalore → Chennai</button>
+    <button onclick="setRoute('Delhi','Kolkata')" class="route-btn">Delhi → Kolkata</button>
+    <button onclick="setRoute('Chennai','Mumbai')" class="route-btn">Chennai → Mumbai</button>
+    <button onclick="setRoute('Vijayawada','Hyderabad')" class="route-btn">Vijayawada → Hyderabad</button>
+    <button onclick="setRoute('Pune','Goa')" class="route-btn">Pune → Goa</button>
+    <button onclick="setRoute('Ahmedabad','Mumbai')" class="route-btn">Ahmedabad → Mumbai</button>
+    <button onclick="setRoute('Delhi','Jaipur')" class="route-btn">Delhi → Jaipur</button>
+    <button onclick="setRoute('Chennai','Coimbatore')" class="route-btn">Chennai → Coimbatore</button>
+    <button onclick="setRoute('Bangalore','Hyderabad')" class="route-btn">Bangalore → Hyderabad</button>
+    <button onclick="setRoute('Kolkata','Delhi')" class="route-btn">Kolkata → Delhi</button>
+    <button onclick="setRoute('Goa','Mumbai')" class="route-btn">Goa → Mumbai</button>
+    <button onclick="setRoute('Jaipur','Delhi')" class="route-btn">Jaipur → Delhi</button>
+    <button onclick="setRoute('Visakhapatnam','Hyderabad')" class="route-btn">Vizag → Hyderabad</button>
+    <button onclick="setRoute('Lucknow','Delhi')" class="route-btn">Lucknow → Delhi</button>
+    <button onclick="setRoute('Patna','Delhi')" class="route-btn">Patna → Delhi</button>
+    <button onclick="setRoute('Nagpur','Mumbai')" class="route-btn">Nagpur → Mumbai</button>
+    <button onclick="setRoute('Indore','Bhopal')" class="route-btn">Indore → Bhopal</button>
+    <button onclick="setRoute('Surat','Mumbai')" class="route-btn">Surat → Mumbai</button>
+    <button onclick="setRoute('Kochi','Chennai')" class="route-btn">Kochi → Chennai</button>
+    <button onclick="setRoute('Mysore','Bangalore')" class="route-btn">Mysore → Bangalore</button>
+    <button onclick="setRoute('Ranchi','Kolkata')" class="route-btn">Ranchi → Kolkata</button>
+</div>
+<div class="train-features">
+    <span><i class="fas fa-snowflake"></i> AC</span>
+    <span><i class="fas fa-bed"></i> Sleeper</span>
+    <span><i class="fas fa-wifi"></i> WiFi</span>
+</div>
+
+<!-- SEARCH FORM -->
+<div class="search-card">
+    <form method="POST" class="search-form swap-form">
+
+        <div class="input-group">
+            <div class="autocomplete-wrapper">
+                <input type="text" id="source" name="source" placeholder="Source Station" autocomplete="off" required
+                    value="{{ source }}">
+                <div id="source-suggestions" class="suggestions-box"></div>
+            </div>
+        </div>
+
+        <!-- SWAP BUTTON -->
+        <div class="swap-btn-wrapper">
+            <button type="button" class="swap-btn" onclick="swapStations()">
+                ↔
+            </button>
+        </div>
+
+        <div class="input-group">
+            <div class="autocomplete-wrapper">
+                <input type="text" id="destination" name="destination" placeholder="Destination Station"
+                    autocomplete="off" required value="{{ destination }}">
+                <div id="destination-suggestions" class="suggestions-box"></div>
+            </div>
+        </div>
+
+        <button class="btn search-btn">Search Trains</button>
+
+    </form>
+
+    <!-- Advanced Filters -->
+    <div
+        style="margin-top:14px;padding:14px;background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.2);border-radius:10px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+        <span style="font-size:13px;color:#94a3b8;font-weight:600;">🔍 Filters:</span>
+        <div>
+            <label style="font-size:11px;color:#64748b;">Class</label>
+            <select name="class_type" form="filterForm" style="display:block;margin-top:2px;font-size:13px;">
+                <option value="" {% if not class_type %}selected{% endif %}>All Classes</option>
+                <option value="General" {% if class_type=='General' %}selected{% endif %}>General</option>
+                <option value="Sleeper" {% if class_type=='Sleeper' %}selected{% endif %}>Sleeper</option>
+                <option value="3AC" {% if class_type=='3AC' %}selected{% endif %}>3AC</option>
+                <option value="2AC" {% if class_type=='2AC' %}selected{% endif %}>2AC</option>
+                <option value="1AC" {% if class_type=='1AC' %}selected{% endif %}>1AC</option>
+            </select>
+        </div>
+        <div>
+            <label style="font-size:11px;color:#64748b;">Min Fare (₹)</label>
+            <input type="number" name="min_fare" form="filterForm" value="{{ min_fare }}" placeholder="0"
+                style="display:block;margin-top:2px;font-size:13px;max-width:90px;">
+        </div>
+        <div>
+            <label style="font-size:11px;color:#64748b;">Max Fare (₹)</label>
+            <input type="number" name="max_fare" form="filterForm" value="{{ max_fare }}" placeholder="Any"
+                style="display:block;margin-top:2px;font-size:13px;max-width:90px;">
+        </div>
+        <div>
+            <label style="font-size:11px;color:#64748b;">Sort By</label>
+            <select name="sort_by" form="filterForm" style="display:block;margin-top:2px;font-size:13px;">
+                <option value="" {% if not sort_by %}selected{% endif %}>Default</option>
+                <option value="price_asc" {% if sort_by=='price_asc' %}selected{% endif %}>Price: Low → High</option>
+                <option value="price_desc" {% if sort_by=='price_desc' %}selected{% endif %}>Price: High → Low</option>
+                <option value="fastest" {% if sort_by=='fastest' %}selected{% endif %}>Fastest (Departure)</option>
+            </select>
+        </div>
+        <button type="submit" form="filterForm" class="btn"
+            style="padding:8px 14px;font-size:13px;margin-top:auto;">Apply Filters</button>
+    </div>
+    <form id="filterForm" method="POST" style="display:none;">
+        <input type="hidden" name="source" id="filterSource" value="{{ source }}">
+        <input type="hidden" name="destination" id="filterDest" value="{{ destination }}">
+    </form>
+
+</div>
+
+
+<!-- TRAIN RESULTS -->
+<div class="train-grid">
+    {% for train in trains %}
+    <div class="train-image-wrapper">
+
+        <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?q=80&w=1200&auto=format&fit=crop"
+            class="train-img" alt="Indian Train">
+
+        <!-- Fare Badge -->
+        <div class="fare-badge">
+            ₹{{ train.fare }}
+        </div>
+
+    </div>
+
+
+
+
+    <div class="train-header">
+        <h3>{{ train.train_name }}</h3>
+        <span class="fare">₹{{ train.fare }}</span>
+    </div>
+
+    <p class="route">{{ train.source }} → {{ train.destination }}</p>
+
+    <div class="time-row">
+        <span><i class="fas fa-clock"></i> {{ train.departure }}</span>
+
+        <span class="duration">
+            ⏳ {{ train.duration if train.duration else "8h 30m" }}
+        </span>
+
+        <span><i class="fas fa-clock"></i> {{ train.arrival }}</span>
+    </div>
+
+
+    <div class="seat-section" data-available="{{ train.available_seats }}" data-total="{{ train.total_seats }}">
+
+        <div class="progress-container">
+            <div class="progress-fill"></div>
+        </div>
+
+        <small class="seat-text"></small>
+
+        <div class="low-seat-alert"></div>
+
+    </div>
+
+
+    {% if session.get("user_id") %}
+    <a href="/book/{{ train.id }}" class="btn">Book Now</a>
+    {% else %}
+    <a href="/login" class="btn">Login to Book</a>
+    {% endif %}
+
+</div>
+{% endfor %}
+</div>
+
+<script>
+
+    const stations = [
+        "Hyderabad", "Mumbai", "Delhi", "Chennai", "Bangalore", "Kolkata",
+        "Vijayawada", "Pune", "Goa", "Ahmedabad", "Jaipur", "Coimbatore",
+        "Visakhapatnam", "Lucknow", "Patna", "Nagpur", "Indore", "Bhopal",
+        "Surat", "Kochi", "Mysore", "Ranchi", "Varanasi", "Amritsar",
+        "Kanpur", "Guwahati", "Thiruvananthapuram", "Chandigarh"
+    ];
+
+    // AUTO SUGGEST FUNCTION
+    function setupAutocomplete(inputId, suggestionBoxId) {
+
+        const input = document.getElementById(inputId);
+        const suggestionBox = document.getElementById(suggestionBoxId);
+
+        input.addEventListener("input", function () {
+            let value = this.value.toLowerCase();
+            suggestionBox.innerHTML = "";
+
+            if (value === "") return;
+
+            let filtered = stations.filter(station =>
+                station.toLowerCase().startsWith(value)
+            );
+
+            filtered.forEach(station => {
+                let div = document.createElement("div");
+                div.classList.add("suggestion-item");
+                div.innerText = station;
+
+                div.addEventListener("click", function () {
+                    input.value = station;
+                    suggestionBox.innerHTML = "";
+                });
+
+                suggestionBox.appendChild(div);
+            });
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!input.contains(e.target)) {
+                suggestionBox.innerHTML = "";
+            }
+        });
+    }
+
+    setupAutocomplete("source", "source-suggestions");
+    setupAutocomplete("destination", "destination-suggestions");
+
+    // EXISTING FUNCTIONS
+    function setRoute(source, destination) {
+        document.getElementById("source").value = source;
+        document.getElementById("destination").value = destination;
+        window.scrollTo({ top: 400, behavior: "smooth" });
+    }
+
+    function swapStations() {
+        let source = document.getElementById("source");
+        let destination = document.getElementById("destination");
+
+        let temp = source.value;
+        source.value = destination.value;
+        destination.value = temp;
+    }
+
+
+    // LIVE SEAT SIMULATION
+    function startSeatSimulation() {
+
+        const seatSections = document.querySelectorAll(".seat-section");
+
+        seatSections.forEach(section => {
+
+            let available = parseInt(section.dataset.available);
+            let total = parseInt(section.dataset.total);
+
+            const progressBar = section.querySelector(".progress-fill");
+            const seatText = section.querySelector(".seat-text");
+            const alertBox = section.querySelector(".low-seat-alert");
+
+            function updateUI() {
+                let percent = (available / total) * 100;
+                progressBar.style.width = percent + "%";
+
+                if (percent > 50) {
+                    progressBar.style.background = "#2a9d8f";
+                } else if (percent > 20) {
+                    progressBar.style.background = "orange";
+                } else {
+                    progressBar.style.background = "#e63946";
+                }
+
+                seatText.innerText = available + " seats available";
+
+                if (available <= 5 && available > 0) {
+                    alertBox.innerHTML = "⚠ Only " + available + " seats left!";
+                    alertBox.classList.add("urgent");
+                } else {
+                    alertBox.innerHTML = "";
+                    alertBox.classList.remove("urgent");
+                }
+            }
+
+            updateUI();
+
+            setInterval(() => {
+                if (available > 1) {
+                    let reduceBy = Math.floor(Math.random() * 2);
+                    available -= reduceBy;
+                    updateUI();
+                }
+            }, 10000); // every 10 seconds
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", startSeatSimulation);
+</script>
+
+
+
+{% endblock %}

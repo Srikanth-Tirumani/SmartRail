@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="contact-container">
+
+    <div class="contact-header">
+        <h1><i class="fas fa-envelope"></i> Contact Us</h1>
+        <p>We'd love to hear from you! Send us your feedback, questions, or suggestions.</p>
+    </div>
+
+    <div class="contact-grid">
+
+        <!-- Contact Form -->
+        <div class="contact-form-card">
+            <h3>Send a Message</h3>
+            <form method="POST">
+                <label>Your Name</label>
+                <input type="text" name="name" placeholder="Enter your name" value="{{ session.get('username', '') }}"
+                    required>
+
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="Enter your email" required>
+
+                <label>Subject</label>
+                <input type="text" name="subject" placeholder="What's this about?" required>
+
+                <label>Message</label>
+                <textarea name="message" rows="5" placeholder="Write your message here..." required></textarea>
+
+                <button class="btn contact-submit-btn">
+                    <i class="fas fa-paper-plane"></i> Send Message
+                </button>
+            </form>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="contact-info-card">
+            <h3>Get In Touch</h3>
+
+            <div class="contact-info-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <div>
+                    <strong>Address</strong>
+                    <p>SmartRail HQ, Hyderabad, Telangana, India</p>
+                </div>
+            </div>
+
+            <div class="contact-info-item">
+                <i class="fas fa-phone"></i>
+                <div>
+                    <strong>Phone</strong>
+                    <p>+91 9985926992</p>
+                </div>
+            </div>
+
+            <div class="contact-info-item">
+                <i class="fas fa-envelope"></i>
+                <div>
+                    <strong>Email</strong>
+                    <p>support@smartrail.in</p>
+                </div>
+            </div>
+
+            <div class="contact-info-item">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <strong>Working Hours</strong>
+                    <p>24/7 Customer Support</p>
+                </div>
+            </div>
+
+            <div class="contact-socials">
+                <h4>Follow Us</h4>
+                <div class="social-links">
+                    <a href="https://x.com/i/flow/login?ref_src=twsrc%5Etfw%7Ctwcamp%5Etweetembed%7Ctwterm%5E1499860946562465793%7Ctwgr%5E%7Ctwcon%5Es1_&ref_url="><i class="fab fa-twitter"></i></a>
+                    <a href="https://www.facebook.com/"><i class="fab fa-facebook"></i></a>
+                    <a href="https://www.instagram.com/"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.youtube.com/"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

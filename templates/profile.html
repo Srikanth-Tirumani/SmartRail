@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="profile-container">
+
+    <!-- ================= PROFILE HEADER ================= -->
+    <div class="profile-card">
+
+        <!-- LEFT SIDE (IMAGE) -->
+        <div class="profile-left">
+
+            <form method="POST" action="/profile" enctype="multipart/form-data">
+
+                <div class="image-wrapper">
+
+                    <img src="{{ url_for('static', filename='uploads/' + (user.profile_image or 'default.png')) }}"
+                         class="profile-img"
+                         id="profilePreview">
+
+                    <!-- Hidden File Input -->
+                    <input type="file"
+                           name="profile_image"
+                           id="imageUpload"
+                           accept="image/*"
+                           hidden
+                           onchange="previewImage(event)">
+
+                    <!-- Camera Button -->
+                    <button type="button"
+                            class="edit-img-btn"
+                            onclick="document.getElementById('imageUpload').click()">
+                        <i class="fas fa-camera"></i>
+                    </button>
+
+                </div>
+
+        </div>
+
+        <!-- RIGHT SIDE (USER INFO) -->
+        <div class="profile-info">
+            <h2>{{ user.username }}</h2>
+            <p><i class="fas fa-envelope"></i> {{ user.email }}</p>
+            <p><i class="fas fa-phone"></i> {{ user.phone or "Not added" }}</p>
+            <p><i class="fas fa-id-badge"></i> User ID: {{ user.id }}</p>
+            <p><i class="fas fa-calendar"></i> Member Since: {{ user.member_since }}</p>
+        </div>
+
+    </div>
+
+    <!-- ================= PROFILE COMPLETION ================= -->
+    <div class="completion-card">
+        <h4>Profile Completion</h4>
+        <div class="completion-bar">
+            <div class="completion-fill"
+                 style="width:
+                 {{ 50 + (20 if user.phone else 0) + (15 if user.preferred_class else 0) + (15 if user.preferred_seat else 0) }}%">
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= STATS ================= -->
+    <div class="profile-stats">
+
+        <div class="stat-box">
+            <i class="fas fa-ticket-alt"></i>
+            <h3>{{ total_bookings }}</h3>
+            <p>Total Bookings</p>
+        </div>
+
+        <div class="stat-box">
+            <i class="fas fa-clock"></i>
+            <h3>{{ upcoming }}</h3>
+            <p>Upcoming</p>
+        </div>
+
+        <div class="stat-box">
+            <i class="fas fa-times-circle"></i>
+            <h3>{{ cancelled }}</h3>
+            <p>Cancelled</p>
+        </div>
+
+        <div class="stat-box">
+            <i class="fas fa-rupee-sign"></i>
+            <h3>₹{{ total_spent }}</h3>
+            <p>Total Spent</p>
+        </div>
+
+    </div>
+
+    <!-- ================= ACCOUNT SETTINGS ================= -->
+    <div class="settings-card">
+        <h3><i class="fas fa-cog"></i> Account Settings</h3>
+
+        <!-- FORM CONTINUES FROM ABOVE -->
+        <label>Full Name</label>
+        <input type="text"
+               name="username"
+               value="{{ user.username }}"
+               required>
+
+        <label>Email</label>
+        <input type="email"
+               name="email"
+               value="{{ user.email }}"
+               required>
+
+        <label>Phone</label>
+        <input type="text"
+               name="phone"
+               value="{{ user.phone or '' }}"
+               placeholder="Enter 10-digit phone number">
+
+        <label>Preferred Class</label>
+        <select name="preferred_class">
+            <option value="">Select</option>
+            <option value="General" {% if user.preferred_class == "General" %}selected{% endif %}>General</option>
+            <option value="Sleeper" {% if user.preferred_class == "Sleeper" %}selected{% endif %}>Sleeper</option>
+            <option value="3AC" {% if user.preferred_class == "3AC" %}selected{% endif %}>3AC</option>
+            <option value="2AC" {% if user.preferred_class == "2AC" %}selected{% endif %}>2AC</option>
+            <option value="1AC" {% if user.preferred_class == "1AC" %}selected{% endif %}>1AC</option>
+        </select>
+
+        <label>Preferred Berth</label>
+        <select name="preferred_seat">
+            <option value="">Select</option>
+            <option value="Lower" {% if user.preferred_seat == "Lower" %}selected{% endif %}>Lower</option>
+            <option value="Middle" {% if user.preferred_seat == "Middle" %}selected{% endif %}>Middle</option>
+            <option value="Upper" {% if user.preferred_seat == "Upper" %}selected{% endif %}>Upper</option>
+            <option value="Side Lower" {% if user.preferred_seat == "Side Lower" %}selected{% endif %}>Side Lower</option>
+            <option value="Side Upper" {% if user.preferred_seat == "Side Upper" %}selected{% endif %}>Side Upper</option>
+        </select>
+
+        <button type="submit" class="btn">Update Profile</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- ================= JS ================= -->
+<script>
+function previewImage(event) {
+    const reader = new FileReader();
+    reader.onload = function() {
+        const output = document.getElementById('profilePreview');
+        output.src = reader.result;
+    };
+    reader.readAsDataURL(event.target.files[0]);
+}
+</script>
+
+{% endblock %}

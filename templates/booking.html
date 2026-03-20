@@ -1,0 +1,1005 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    /* ===== BOOKING PAGE STYLES ===== */
+    .booking-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 20px;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .booking-wrapper {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Train Info Card */
+    .train-info-card {
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 14px;
+        padding: 20px;
+        position: sticky;
+        top: 80px;
+        height: fit-content;
+    }
+
+    .train-info-card h2 {
+        color: #e2e8f0;
+        font-size: 1.1rem;
+        margin: 0 0 6px;
+    }
+
+    .train-number-badge {
+        display: inline-block;
+        background: rgba(99, 102, 241, 0.2);
+        border: 1px solid rgba(99, 102, 241, 0.4);
+        color: #818cf8;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 20px;
+        margin-bottom: 10px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .route-display {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(99, 102, 241, 0.08);
+        border-radius: 10px;
+        padding: 10px;
+        margin: 10px 0;
+    }
+
+    .station-name {
+        font-weight: 700;
+        color: #f1f5f9;
+        font-size: 0.9rem;
+    }
+
+    .station-time {
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 2px;
+    }
+
+    .route-arrow {
+        color: #6366f1;
+        font-size: 18px;
+        flex: 1;
+        text-align: center;
+    }
+
+    /* Class availability grid */
+    .class-avail-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        margin-top: 12px;
+    }
+
+    .class-avail-box {
+        border-radius: 8px;
+        padding: 7px 4px;
+        text-align: center;
+        border: 1px solid;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .class-avail-box:hover {
+        transform: scale(1.04);
+    }
+
+    .class-avail-box.avail {
+        background: rgba(34, 197, 94, 0.1);
+        border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .class-avail-box.waitlist {
+        background: rgba(251, 191, 36, 0.1);
+        border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .class-avail-box .cls-name {
+        font-size: 11px;
+        font-weight: 700;
+        color: #e2e8f0;
+    }
+
+    .class-avail-box .cls-seats {
+        font-size: 10px;
+        margin-top: 2px;
+    }
+
+    .class-avail-box.avail .cls-seats {
+        color: #4ade80;
+    }
+
+    .class-avail-box.waitlist .cls-seats {
+        color: #fbbf24;
+    }
+
+    /* Booking Card */
+    .booking-card {
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 24px;
+    }
+
+    .booking-card h3 {
+        color: #e2e8f0;
+        margin: 0 0 18px;
+        font-size: 1.1rem;
+    }
+
+    .form-section-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: #6366f1;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        margin: 18px 0 10px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    /* Berth Layout Visual */
+    .berth-layout-card {
+        background: rgba(99, 102, 241, 0.07);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 10px;
+        padding: 12px;
+        margin: 12px 0;
+    }
+
+    .berth-layout-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #a5b4fc;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .berth-visual {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .berth-bay {
+        display: grid;
+        gap: 3px;
+        flex: 1;
+        min-width: 100px;
+    }
+
+    .berth-slot {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 5px;
+        padding: 4px 8px;
+        cursor: pointer;
+        transition: all 0.15s;
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+    .berth-slot:hover,
+    .berth-slot.selected {
+        background: rgba(99, 102, 241, 0.25);
+        border-color: rgba(99, 102, 241, 0.6);
+        color: #c7d2fe;
+    }
+
+    .berth-slot .berth-code {
+        font-weight: 700;
+        font-size: 10px;
+        background: rgba(99, 102, 241, 0.3);
+        border-radius: 3px;
+        padding: 1px 4px;
+        color: #a5b4fc;
+        min-width: 22px;
+        text-align: center;
+    }
+
+    .side-bay {
+        border-left: 2px dashed rgba(255, 255, 255, 0.08);
+        padding-left: 10px;
+    }
+
+    /* Passenger Form */
+    .passenger-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 12px;
+        transition: border-color 0.2s;
+    }
+
+    .passenger-card:hover {
+        border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    .passenger-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .p-number-badge {
+        width: 28px;
+        height: 28px;
+        background: rgba(99, 102, 241, 0.25);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 12px;
+        color: #a5b4fc;
+        border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+
+    .passenger-label {
+        font-size: 13px;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    .quota-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        color: #4ade80;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 20px;
+        margin-left: auto;
+    }
+
+    /* Berth preference select with icons */
+    .berth-select-container {
+        position: relative;
+    }
+
+    .berth-icon-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: 6px;
+        margin-top: 6px;
+    }
+
+    .berth-icon-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 4px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s;
+        font-size: 10px;
+        color: #94a3b8;
+        text-align: center;
+    }
+
+    .berth-icon-btn:hover,
+    .berth-icon-btn.active {
+        background: rgba(99, 102, 241, 0.2);
+        border-color: rgba(99, 102, 241, 0.5);
+        color: #c7d2fe;
+    }
+
+    .berth-icon-btn .bicon {
+        font-size: 18px;
+    }
+
+    .berth-icon-btn .bcode {
+        font-weight: 700;
+        font-size: 11px;
+        color: #a5b4fc;
+    }
+
+    .berth-icon-btn.recommend {
+        border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .berth-icon-btn.recommend.active {
+        background: rgba(34, 197, 94, 0.15);
+    }
+
+    /* Fare Summary */
+    .fare-summary-box {
+        background: rgba(99, 102, 241, 0.06);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 10px;
+        padding: 14px;
+        margin-top: 16px;
+    }
+
+    .fare-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #94a3b8;
+        padding: 4px 0;
+    }
+
+    .fare-row.total {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        margin-top: 8px;
+        padding-top: 10px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #e2e8f0;
+    }
+
+    .fare-row.total span:last-child {
+        color: #818cf8;
+    }
+
+    /* WL warning */
+    .wl-alert {
+        display: none;
+        background: rgba(251, 191, 36, 0.1);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        color: #fbbf24;
+        margin-top: 8px;
+    }
+
+    .wl-alert.show {
+        display: block;
+    }
+
+    /* Timer */
+    .booking-timer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #1e293b;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .booking-timer #countdown {
+        font-weight: 700;
+        font-size: 1rem;
+        color: #fff;
+        min-width: 42px;
+    }
+
+    /* Proceed button */
+    .proceed-btn {
+        width: 100%;
+        padding: 15px;
+        font-size: 1rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .proceed-btn:hover {
+        background: linear-gradient(135deg, #818cf8, #6366f1);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+    }
+</style>
+
+<div class="booking-wrapper">
+
+    <!-- ===== LEFT: Train Info ===== -->
+    <div class="train-info-card">
+        <div class="train-number-badge">🚆 {{ train.train_number }}</div>
+        <h2>{{ train.train_name }}</h2>
+
+        <div class="route-display">
+            <div>
+                <div class="station-name">{{ train.source }}</div>
+                <div class="station-time">🕒 {{ train.departure }}</div>
+            </div>
+            <div class="route-arrow">→</div>
+            <div style="text-align:right;">
+                <div class="station-name">{{ train.destination }}</div>
+                <div class="station-time">🕒 {{ train.arrival }}</div>
+            </div>
+        </div>
+
+        <div style="font-size: 11px; color: #64748b; margin: 6px 0 12px;">
+            🗓 Runs: {{ train.running_days }}
+        </div>
+
+        <!-- Class Availability -->
+        <div style="font-size: 11px; color: #6366f1; font-weight: 700; letter-spacing: 0.8px; margin-bottom: 8px;">SEAT
+            AVAILABILITY</div>
+        {% set classes = [
+        ('GN', 'General', train.seats_general),
+        ('SL', 'Sleeper', train.seats_sleeper),
+        ('3A', '3AC', train.seats_3ac),
+        ('2A', '2AC', train.seats_2ac),
+        ('1A', '1AC', train.seats_1ac)
+        ] %}
+        <div class="class-avail-grid">
+            {% for code, cls, avail in classes %}
+            <div class="class-avail-box {% if avail > 0 %}avail{% else %}waitlist{% endif %}"
+                onclick="setClass('{{ cls }}')">
+                <div class="cls-name">{{ code }}</div>
+                <div class="cls-seats">{% if avail > 0 %}{{ avail }}{% else %}WL{% endif %}</div>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="font-size: 10px; color: #475569; margin-top: 6px; text-align: center;">Click a class to select it
+        </div>
+
+        <!-- Fare info -->
+        <div style="background: rgba(99,102,241,0.08); border-radius: 8px; padding: 10px; margin-top: 14px;">
+            <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;">BASE FARE PER PERSON</div>
+            <div style="font-size: 1.3rem; font-weight: 800; color: #a5b4fc;">₹{{ train.fare }}</div>
+        </div>
+
+        <!-- Live Status -->
+        <div
+            style="margin-top: 12px; font-size: 12px; padding: 6px 10px; border-radius: 6px;
+             background: {% if train.live_status == 'On Time' %}rgba(34,197,94,0.1){% elif train.live_status == 'Delayed' %}rgba(251,191,36,0.1){% else %}rgba(239,68,68,0.1){% endif %};
+             color: {% if train.live_status == 'On Time' %}#4ade80{% elif train.live_status == 'Delayed' %}#fbbf24{% else %}#f87171{% endif %}; border: 1px solid rgba(255,255,255,0.06);">
+            🔴 Live: <strong>{{ train.live_status }}</strong>
+            {% if train.delay_minutes > 0 %} ({{ train.delay_minutes }} min late){% endif %}
+        </div>
+    </div>
+
+    <!-- ===== RIGHT: Booking Form ===== -->
+    <div class="booking-card">
+        <h3>📋 Passenger & Booking Details</h3>
+
+        <div class="booking-timer" id="timerBox">
+            ⏳ Session expires in: <span id="countdown">05:00</span>
+        </div>
+
+        <form method="POST" id="bookingForm">
+
+            <!-- Contact Info -->
+            <div class="form-section-title">📱 Contact Information</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <label>Email Address *</label>
+                    <input type="email" name="email" placeholder="your@email.com" required
+                        value="{{ user.email if user else '' }}">
+                </div>
+                <div>
+                    <label>Phone Number *</label>
+                    <input type="tel" name="phone" placeholder="10-digit mobile number" required pattern="[0-9]{10}"
+                        value="{{ user.phone if user and user.phone else '' }}">
+                </div>
+            </div>
+
+            <!-- Journey Details -->
+            <div class="form-section-title">🗺️ Journey Details</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <label>Journey Date *</label>
+                    <input type="date" name="journey_date" required min="{{ now_date if now_date else '' }}">
+                </div>
+                <div>
+                    <label>Select Class *</label>
+                    <select name="class_type" id="classSelect" required onchange="onClassChange()">
+                        <option value="">-- Select Class --</option>
+                        <option value="General" data-mult="1.00" data-seats="{{ train.seats_general  }}">GN — General
+                            ({{ train.seats_general }} avail)</option>
+                        <option value="Sleeper" data-mult="1.10" data-seats="{{ train.seats_sleeper  }}">SL — Sleeper
+                            ({{ train.seats_sleeper }} avail)</option>
+                        <option value="3AC" data-mult="1.25" data-seats="{{ train.seats_3ac      }}">3A — AC 3 Tier ({{
+                            train.seats_3ac }} avail)</option>
+                        <option value="2AC" data-mult="1.40" data-seats="{{ train.seats_2ac      }}">2A — AC 2 Tier ({{
+                            train.seats_2ac }} avail)</option>
+                        <option value="1AC" data-mult="1.60" data-seats="{{ train.seats_1ac      }}">1A — AC First Class
+                            ({{ train.seats_1ac }} avail)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Passenger Count -->
+            <div style="margin-top: 12px;">
+                <label>Passengers (1–6) *</label>
+                <input type="number" name="passenger_count" id="passengerCount" value="1" min="1" max="6"
+                    onchange="renderPassengers()" style="max-width: 100px;">
+            </div>
+
+            <!-- Class Info & Berth Layout -->
+            <div id="classInfoPanel" style="display:none;"></div>
+
+            <!-- Dynamic Passenger Forms -->
+            <div id="passengerForms" style="margin-top: 16px;"></div>
+
+            <!-- Loyalty Points -->
+            {% if user and user.loyalty_points > 0 %}
+            <div
+                style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25);border-radius:10px;padding:12px;margin-top:12px;">
+                <div class="form-section-title" style="margin:0 0 8px; border:none;">🏆 Loyalty Points</div>
+                <div style="display:flex; align-items:center; gap: 12px; flex-wrap: wrap;">
+                    <div style="color:#a5b4fc; font-size:13px;">You have <strong>{{ user.loyalty_points }} pts</strong>
+                        = ₹{{ (user.loyalty_points / 10)|round(1) }} discount</div>
+                    <div style="display:flex; align-items:center; gap: 8px;">
+                        <input type="number" name="redeem_points" id="redeemPoints" value="0" min="0"
+                            max="{{ user.loyalty_points }}" placeholder="Pts to redeem" onchange="updateFarePreview()"
+                            style="max-width:130px;">
+                        <small style="color:#64748b; font-size:11px;">10 pts = ₹1</small>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <input type="hidden" name="redeem_points" value="0">
+            {% endif %}
+
+            <!-- Fare Summary -->
+            <div class="fare-summary-box" id="fareSummaryBox">
+                <div class="form-section-title" style="margin:0 0 10px;border:none;">💳 Fare Summary</div>
+                <div class="fare-row">
+                    <span>Base Fare (per person)</span>
+                    <span id="farePerPerson">₹{{ train.fare }}</span>
+                </div>
+                <div class="fare-row">
+                    <span>Class Multiplier</span>
+                    <span id="fareMultiplier">× 1.00</span>
+                </div>
+                <div class="fare-row">
+                    <span>Passengers</span>
+                    <span id="farePassCount">× 1</span>
+                </div>
+                <div class="fare-row" id="loyaltyDiscountRow" style="display:none; color:#4ade80;">
+                    <span>🏆 Loyalty Discount</span>
+                    <span id="loyaltyDiscountAmt">-₹0</span>
+                </div>
+                <div class="fare-row total">
+                    <span>Total Payable</span>
+                    <span id="fareAmount">₹{{ train.fare }}</span>
+                </div>
+                <div
+                    style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:6px;padding:7px 10px;margin-top:8px;font-size:12px;color:#4ade80;">
+                    💳 Wallet Balance: <strong>₹{{ user.wallet_balance|round(2) if user else 0 }}</strong>
+                </div>
+                <div class="wl-alert" id="wlAlert">
+                    ⚠️ No confirmed seats available in selected class. Your booking will be on <strong>Waiting
+                        List</strong>.
+                    You will be confirmed automatically when a seat opens.
+                </div>
+            </div>
+
+            <button type="submit" class="proceed-btn">
+                🎫 Proceed to Payment
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const BASE_FARE = {{ train.fare }};
+
+    // ===== BERTH DATA BY CLASS =====
+    const CLASS_CONFIG = {
+        "General": {
+            icon: "🪑",
+            label: "General (Unreserved)",
+            color: "#94a3b8",
+            description: "Unreserved seating. No sleeping berths. Seats on first-come-first-served basis.",
+            quotas: ["GN — General Quota"],
+            berths: [
+                { code: "WS", label: "Window Seat", icon: "🪟", desc: "Seat next to window", recommend: false },
+                { code: "MS", label: "Middle Seat", icon: "🪑", desc: "Middle of row", recommend: false },
+                { code: "AS", label: "Aisle Seat", icon: "🚶", desc: "Quick exit access", recommend: false },
+                { code: "NP", label: "No Preference", icon: "🎲", desc: "System assigned", recommend: false },
+            ],
+            layout: null
+        },
+        "Sleeper": {
+            icon: "🛏️",
+            label: "Sleeper Class (SL)",
+            color: "#60a5fa",
+            description: "Non-AC sleeping coach. 8 berths per bay. Most economical overnight option.",
+            quotas: ["GN — General", "LD — Ladies", "SS — Senior Citizen"],
+            berths: [
+                { code: "LB", label: "Lower Berth", icon: "⬇️", desc: "Day seating, easy access. Popular.", recommend: true },
+                { code: "MB", label: "Middle Berth", icon: "↔️", desc: "Budget option. Foldable.", recommend: false },
+                { code: "UB", label: "Upper Berth", icon: "⬆️", desc: "Most private. Quieter.", recommend: false },
+                { code: "SL", label: "Side Lower", icon: "⬅️", desc: "Extra daytime legroom.", recommend: false },
+                { code: "SU", label: "Side Upper", icon: "↖️", desc: "Budget. Less space.", recommend: false },
+                { code: "NP", label: "No Preference", icon: "🎲", desc: "System assigned.", recommend: false },
+            ],
+            layout: {
+                mainBay: ["LB", "MB", "UB", "LB", "MB", "UB"],
+                sideBay: ["SL", "SU"]
+            }
+        },
+        "3AC": {
+            icon: "❄️",
+            label: "AC 3 Tier (3A)",
+            color: "#34d399",
+            description: "Air-conditioned. 8 berths per bay with bedroll provided. Comfortable overnight.",
+            quotas: ["GN — General", "LD — Ladies", "SS — Senior Citizen", "HP — Handicapped"],
+            berths: [
+                { code: "LB", label: "Lower Berth", icon: "⬇️", desc: "Easy access, premium. Popular.", recommend: true },
+                { code: "MB", label: "Middle Berth", icon: "↔️", desc: "Standard AC comfort.", recommend: false },
+                { code: "UB", label: "Upper Berth", icon: "⬆️", desc: "Private & quiet. AC nearest.", recommend: false },
+                { code: "SL", label: "Side Lower", icon: "⬅️", desc: "Wider daytime space.", recommend: false },
+                { code: "SU", label: "Side Upper", icon: "↖️", desc: "Most affordable AC berth.", recommend: false },
+                { code: "NP", label: "No Preference", icon: "🎲", desc: "System assigned.", recommend: false },
+            ],
+            layout: {
+                mainBay: ["LB", "MB", "UB", "LB", "MB", "UB"],
+                sideBay: ["SL", "SU"]
+            }
+        },
+        "2AC": {
+            icon: "❄️❄️",
+            label: "AC 2 Tier (2A)",
+            color: "#f59e0b",
+            description: "Air-conditioned. 4 berths per bay with curtain for privacy. Bedroll included.",
+            quotas: ["GN — General", "LD — Ladies", "SS — Senior Citizen"],
+            berths: [
+                { code: "LB", label: "Lower Berth", icon: "⬇️", desc: "Day seating, premium. Most wanted.", recommend: true },
+                { code: "UB", label: "Upper Berth", icon: "⬆️", desc: "More private, cooler. Preferred.", recommend: false },
+                { code: "SL", label: "Side Lower", icon: "⬅️", desc: "Wider berth, more privacy.", recommend: false },
+                { code: "NP", label: "No Preference", icon: "🎲", desc: "System assigned.", recommend: false },
+            ],
+            layout: {
+                mainBay: ["LB", "UB", "LB", "UB"],
+                sideBay: ["SL"]
+            }
+        },
+        "1AC": {
+            icon: "👑",
+            label: "AC First Class (1A)",
+            color: "#a78bfa",
+            description: "Premium air-conditioned coupe. 2–4 berths with lockable door for maximum privacy.",
+            quotas: ["GN — General", "SS — Senior Citizen"],
+            berths: [
+                { code: "LB", label: "Lower Berth", icon: "⬇️", desc: "Premium coupe, easy access.", recommend: true },
+                { code: "UB", label: "Upper Berth", icon: "⬆️", desc: "Ultra private, exclusive.", recommend: false },
+                { code: "NP", label: "No Preference", icon: "🎲", desc: "System assigned.", recommend: false },
+            ],
+            layout: {
+                mainBay: ["LB", "UB"],
+                sideBay: []
+            }
+        }
+    };
+
+    // Currently selected berths per passenger (indexed)
+    let selectedBerths = {};
+
+    function setClass(cls) {
+        const sel = document.getElementById("classSelect");
+        sel.value = cls;
+        onClassChange();
+    }
+
+    function onClassChange() {
+        renderClassInfo();
+        renderPassengers();
+        updateFarePreview();
+    }
+
+    function renderClassInfo() {
+        const cls = document.getElementById("classSelect").value;
+        const panel = document.getElementById("classInfoPanel");
+        if (!cls || !CLASS_CONFIG[cls]) { panel.style.display = "none"; return; }
+        const cfg = CLASS_CONFIG[cls];
+
+        let quotaHtml = cfg.quotas.map(q =>
+            `<span style="display:inline-block;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);border-radius:12px;padding:2px 8px;font-size:10px;color:#a5b4fc;margin:2px;">${q}</span>`
+        ).join("");
+
+        let layoutHtml = "";
+        if (cfg.layout) {
+            const mainCells = cfg.layout.mainBay.map((b, i) => {
+                const half = Math.ceil(cfg.layout.mainBay.length / 2);
+                const sep = (i === half && cls !== "2AC") ? `<div style="height:4px;"></div>` : "";
+                return `${sep}<div style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.2);border-radius:4px;padding:3px 6px;font-size:10px;color:#a5b4fc;text-align:center;">${b}</div>`;
+            }).join("");
+            const sideCells = cfg.layout.sideBay.map(b =>
+                `<div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:4px;padding:3px 6px;font-size:10px;color:#fbbf24;text-align:center;">${b}</div>`
+            ).join("");
+
+            layoutHtml = `
+        <div class="berth-layout-card" style="margin-top:8px;">
+            <div class="berth-layout-title">🪟 Coach Bay Layout</div>
+            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                <div>
+                    <div style="font-size:10px;color:#64748b;margin-bottom:4px;">MAIN BAY</div>
+                    <div style="display:grid;gap:3px;">${mainCells}</div>
+                </div>
+                ${sideCells ? `<div style="border-left:2px dashed rgba(255,255,255,0.06);padding-left:12px;">
+                    <div style="font-size:10px;color:#64748b;margin-bottom:4px;">SIDE BAY</div>
+                    <div style="display:grid;gap:3px;">${sideCells}</div>
+                </div>` : ""}
+            </div>
+        </div>`;
+        }
+
+        panel.style.display = "block";
+        panel.innerHTML = `
+    <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px;margin-top:14px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <span style="font-size:20px;">${cfg.icon}</span>
+            <div>
+                <div style="font-weight:700;color:#e2e8f0;font-size:13px;">${cfg.label}</div>
+                <div style="font-size:11px;color:#64748b;margin-top:2px;">${cfg.description}</div>
+            </div>
+        </div>
+        <div style="margin-bottom:6px;">
+            <span style="font-size:10px;color:#6366f1;font-weight:700;letter-spacing:0.8px;">AVAILABLE QUOTAS: </span>
+            ${quotaHtml}
+        </div>
+        ${layoutHtml}
+    </div>`;
+    }
+
+    function buildBerthSelector(passIdx, cls) {
+        const cfg = CLASS_CONFIG[cls];
+        if (!cfg) return "";
+        const currentVal = selectedBerths[passIdx] || "NP";
+
+        const btns = cfg.berths.map(b => {
+            const isActive = (currentVal === b.code) ? " active" : "";
+            const isRecommend = b.recommend ? " recommend" : "";
+            const recBadge = b.recommend ? `<span style="font-size:9px;color:#4ade80;">★ Popular</span>` : "";
+            return `<button type="button" class="berth-icon-btn${isRecommend}${isActive}"
+            onclick="selectBerth(${passIdx}, '${b.code}', this)"
+            title="${b.desc}">
+            <span class="bicon">${b.icon}</span>
+            <span class="bcode">${b.code}</span>
+            <span style="font-size:9px;line-height:1.2;">${b.label.replace(" Berth", "").replace(" Seat", "")}</span>
+            ${recBadge}
+        </button>`;
+        }).join("");
+
+        return `
+    <div>
+        <label>${cls === "General" ? "Seat Preference" : "Berth Preference"}</label>
+        <input type="hidden" name="p_berth_${passIdx}" id="berthInput_${passIdx}" value="${currentVal}">
+        <div class="berth-icon-row">${btns}</div>
+        <div style="font-size:10px;color:#475569;margin-top:4px;">
+            ${cfg.berths.find(b => b.code === currentVal)?.desc || ""}
+        </div>
+    </div>`;
+    }
+
+    function selectBerth(passIdx, code, btnEl) {
+        // Deselect siblings
+        const row = btnEl.closest(".berth-icon-row");
+        row.querySelectorAll(".berth-icon-btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+        selectedBerths[passIdx] = code;
+        const inp = document.getElementById(`berthInput_${passIdx}`);
+        if (inp) inp.value = code;
+        // Update description text
+        const cls = document.getElementById("classSelect").value;
+        const cfg = CLASS_CONFIG[cls];
+        if (cfg) {
+            const found = cfg.berths.find(b => b.code === code);
+            const descEl = btnEl.closest("div[style]")?.nextElementSibling;
+            // Find the desc div below berth-icon-row
+            const parent = btnEl.closest(".berth-icon-row")?.parentElement;
+            if (parent) {
+                const descDiv = parent.querySelector("div[style*='10px']");
+                if (descDiv && found) descDiv.textContent = found.desc;
+            }
+        }
+    }
+
+    function getQuotaLabel(gender, age) {
+        if (age >= 60) return `<span class="quota-badge" style="background:rgba(251,191,36,0.1);border-color:rgba(251,191,36,0.3);color:#fbbf24;">👴 Senior Citizen</span>`;
+        if (gender === "Female") return `<span class="quota-badge" style="background:rgba(236,72,153,0.1);border-color:rgba(236,72,153,0.3);color:#f472b6;">👩 Ladies Quota</span>`;
+        return `<span class="quota-badge">🎫 General Quota</span>`;
+    }
+
+    function renderPassengers() {
+        const count = parseInt(document.getElementById("passengerCount").value) || 1;
+        const cls = document.getElementById("classSelect").value;
+        const container = document.getElementById("passengerForms");
+
+        if (!cls) {
+            container.innerHTML = `<div style="text-align:center;padding:20px;color:#475569;font-size:13px;">⬆️ Please select a class to continue</div>`;
+            return;
+        }
+
+        container.innerHTML = "";
+        const section = document.createElement("div");
+        section.innerHTML = `<div class="form-section-title">👥 Passenger Details</div>`;
+        container.appendChild(section);
+
+        for (let i = 0; i < count; i++) {
+            if (!selectedBerths[i]) selectedBerths[i] = "NP";
+            const div = document.createElement("div");
+            div.className = "passenger-card";
+            div.id = `passenger_card_${i}`;
+            div.innerHTML = buildPassengerCard(i, cls);
+            container.appendChild(div);
+        }
+    }
+
+    function buildPassengerCard(i, cls) {
+        const isGeneral = cls === "General";
+        const noteColor = isGeneral ? "#fbbf24" : "#4ade80";
+        const noteText = isGeneral
+            ? "⚠️ General class is unreserved. Board early for a seat."
+            : "💡 Lower berths reserved for senior citizens (60+) automatically.";
+
+        return `
+    <div class="passenger-header">
+        <div class="p-number-badge">${i + 1}</div>
+        <span class="passenger-label">Passenger ${i + 1}</span>
+        <span class="quota-badge" id="quotaBadge_${i}">🎫 General</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+            <label>Full Name *</label>
+            <input type="text" name="p_name_${i}" placeholder="As per ID proof" required>
+        </div>
+        <div>
+            <label>Age *</label>
+            <input type="number" name="p_age_${i}" id="pAge_${i}" placeholder="Age" min="1" max="120" value="25" required
+                   onchange="updateQuotaBadge(${i})">
+        </div>
+        <div>
+            <label>Gender *</label>
+            <select name="p_gender_${i}" id="pGender_${i}" onchange="updateQuotaBadge(${i})">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Transgender">Transgender</option>
+            </select>
+        </div>
+        <div style="grid-column: 1 / -1;">
+            ${buildBerthSelector(i, cls)}
+        </div>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:${noteColor};padding:5px 8px;background:rgba(255,255,255,0.02);border-radius:5px;">
+        ${noteText}
+    </div>`;
+    }
+
+    function updateQuotaBadge(i) {
+        const age = parseInt(document.getElementById(`pAge_${i}`)?.value || 25);
+        const gender = document.getElementById(`pGender_${i}`)?.value || "Male";
+        const badge = document.getElementById(`quotaBadge_${i}`);
+        if (!badge) return;
+        badge.outerHTML = getQuotaLabel(gender, age).replace('class="quota-badge"', `class="quota-badge" id="quotaBadge_${i}"`);
+    }
+
+    function updateFarePreview() {
+        const sel = document.getElementById("classSelect");
+        if (!sel) return;
+        const opt = sel.options[sel.selectedIndex];
+        const mult = parseFloat(opt?.dataset?.mult || 1);
+        const seats = parseInt(opt?.dataset?.seats || 0);
+        const count = parseInt(document.getElementById("passengerCount").value) || 1;
+        const redeemEl = document.getElementById("redeemPoints");
+        const redeemPts = redeemEl ? parseInt(redeemEl.value || 0) : 0;
+        const discount = redeemPts / 10;
+
+        const farePerPerson = Math.round(BASE_FARE * mult * 100) / 100;
+        const subtotal = farePerPerson * count;
+        const total = Math.max(0, subtotal - discount);
+
+        document.getElementById("farePerPerson").innerText = `₹${BASE_FARE}`;
+        document.getElementById("fareMultiplier").innerText = `× ${mult.toFixed(2)}`;
+        document.getElementById("farePassCount").innerText = `× ${count}`;
+        document.getElementById("fareAmount").innerText = `₹${total.toFixed(2)}`;
+
+        const loyaltyRow = document.getElementById("loyaltyDiscountRow");
+        if (loyaltyRow) {
+            if (discount > 0) {
+                loyaltyRow.style.display = "flex";
+                document.getElementById("loyaltyDiscountAmt").innerText = `-₹${discount.toFixed(2)}`;
+            } else {
+                loyaltyRow.style.display = "none";
+            }
+        }
+
+        const wlAlert = document.getElementById("wlAlert");
+        if (wlAlert) {
+            if (seats === 0 && sel.value) wlAlert.classList.add("show");
+            else wlAlert.classList.remove("show");
+        }
+    }
+
+    // ===== TIMER =====
+    let timeLeft = 300;
+    const countdownEl = document.getElementById("countdown");
+    const timerBox = document.getElementById("timerBox");
+    const bookingForm = document.getElementById("bookingForm");
+
+    function formatTime(s) {
+        let m = Math.floor(s / 60), sec = s % 60;
+        return m + ":" + (sec < 10 ? "0" : "") + sec;
+    }
+
+    const timer = setInterval(() => {
+        timeLeft--;
+        countdownEl.innerText = formatTime(timeLeft);
+        if (timeLeft > 60) {
+            timerBox.style.background = "#1e293b"; countdownEl.style.color = "#fff";
+        } else if (timeLeft > 30) {
+            timerBox.style.background = "rgba(245,158,11,0.2)"; countdownEl.style.color = "#fbbf24";
+        } else {
+            timerBox.style.background = "rgba(239,68,68,0.2)"; countdownEl.style.color = "#f87171";
+        }
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            bookingForm.innerHTML = `<div style="text-align:center;padding:40px;color:#f87171;font-size:1.1rem;">⚠️ Session Expired! Redirecting...</div>`;
+            setTimeout(() => { window.location.href = "/search"; }, 2000);
+        }
+    }, 1000);
+
+    bookingForm.addEventListener("submit", function (e) {
+        // Validate class is selected
+        const cls = document.getElementById("classSelect").value;
+        if (!cls) {
+            e.preventDefault();
+            alert("⚠️ Please select a seat class before proceeding.");
+            document.getElementById("classSelect").focus();
+            return;
+        }
+        // Validate journey date
+        const jdate = bookingForm.querySelector('[name="journey_date"]').value;
+        if (!jdate) {
+            e.preventDefault();
+            alert("⚠️ Please select a journey date.");
+            return;
+        }
+        // Validate at least passenger 0 name is filled
+        const p0 = bookingForm.querySelector('[name="p_name_0"]');
+        if (p0 && !p0.value.trim()) {
+            e.preventDefault();
+            alert("⚠️ Please fill in the passenger name(s).");
+            p0.focus();
+            return;
+        }
+        clearInterval(timer);
+    });
+
+    // Also update fare when passenger count changes
+    document.getElementById("passengerCount").addEventListener("change", updateFarePreview);
+
+    // Init — show default prompt
+    renderPassengers();
+    updateFarePreview();
+</script>
+
+{% endblock %}

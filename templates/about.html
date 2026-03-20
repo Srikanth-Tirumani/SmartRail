@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="about-container">
+
+    <!-- Hero -->
+    <div class="about-hero">
+        <h1>🚆 About SmartRail</h1>
+        <p>India's modern railway reservation platform built for speed, security, and simplicity.</p>
+    </div>
+
+    <!-- Mission -->
+    <div class="about-section">
+        <div class="about-card">
+            <h2><i class="fas fa-bullseye"></i> Our Mission</h2>
+            <p>To make railway ticket booking seamless and accessible for every Indian traveler.
+                SmartRail brings together real-time availability, secure payments, and instant PNR tracking
+                in one unified platform.</p>
+        </div>
+    </div>
+
+    <!-- Features Highlight -->
+    <h2 class="about-section-title">🌟 Platform Features</h2>
+    <div class="about-features-grid">
+        <div class="about-feature">
+            <i class="fas fa-search"></i>
+            <h3>Smart Search</h3>
+            <p>Autocomplete-powered station search with popular route suggestions.</p>
+        </div>
+        <div class="about-feature">
+            <i class="fas fa-chair"></i>
+            <h3>Live Seat Tracking</h3>
+            <p>Real-time seat availability with visual progress bars and low-seat alerts.</p>
+        </div>
+        <div class="about-feature">
+            <i class="fas fa-money-bill-wave"></i>
+            <h3>Dynamic Pricing</h3>
+            <p>Automatic fare calculation based on class type — General to 1AC.</p>
+        </div>
+        <div class="about-feature">
+            <i class="fas fa-qrcode"></i>
+            <h3>UPI Payment</h3>
+            <p>Pay securely via Google Pay, PhonePe, Paytm with QR code support.</p>
+        </div>
+        <div class="about-feature">
+            <i class="fas fa-file-pdf"></i>
+            <h3>PDF Tickets</h3>
+            <p>Download your confirmed tickets as PDF documents instantly.</p>
+        </div>
+        <div class="about-feature">
+            <i class="fas fa-moon"></i>
+            <h3>Dark/Light Theme</h3>
+            <p>Toggle between dark and light modes for comfortable viewing.</p>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="about-stats">
+        <div class="about-stat-box">
+            <h2>{{ train_count }}+</h2>
+            <p>Active Trains</p>
+        </div>
+        <div class="about-stat-box">
+            <h2>{{ user_count }}+</h2>
+            <p>Users</p>
+        </div>
+        <div class="about-stat-box">
+            <h2>{{ booking_count }}+</h2>
+            <p>Bookings</p>
+        </div>
+        <div class="about-stat-box">
+            <h2>28+</h2>
+            <p>Cities</p>
+        </div>
+    </div>
+
+  
+</div>
+
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width:1000px;margin:0 auto;padding:20px;">
+    <h2 style="margin-bottom:6px;">🚂 Live Train Status</h2>
+    <p style="color:#94a3b8;margin-bottom:24px;">Real-time train status updated by admin.</p>
+
+    <div style="display:grid;gap:12px;">
+        {% for train in trains %}
+        <div
+            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;">
+            <div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+                    <strong style="font-size:1.05rem;">{{ train.train_name }}</strong>
+                    <span style="font-size:12px;color:#64748b;">#{{ train.train_number }}</span>
+                    <!-- Live Status Badge -->
+                    {% if train.live_status == 'On Time' %}
+                    <span
+                        style="background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3);border-radius:20px;padding:2px 10px;font-size:12px;">
+                        ✅ On Time
+                    </span>
+                    {% elif train.live_status == 'Cancelled' %}
+                    <span
+                        style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);border-radius:20px;padding:2px 10px;font-size:12px;">
+                        ❌ Cancelled
+                    </span>
+                    {% else %}
+                    <span
+                        style="background:rgba(251,191,36,0.15);color:#f59e0b;border:1px solid rgba(251,191,36,0.3);border-radius:20px;padding:2px 10px;font-size:12px;">
+                        ⚠️ Delayed {{ train.delay_minutes }} min
+                    </span>
+                    {% endif %}
+                </div>
+                <p style="margin:0;font-size:14px;color:#94a3b8;">
+                    📍 {{ train.source }} → {{ train.destination }}
+                    &nbsp;|&nbsp; 🕒 Dep: {{ train.departure }} → Arr: {{ train.arrival }}
+                    {% if train.live_status == 'Delayed' and train.delay_minutes > 0 %}
+                    &nbsp;|&nbsp; <span style="color:#f59e0b;">New ETA: {{ train.arrival }} + {{ train.delay_minutes }}
+                        min</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div style="font-size:13px;color:#64748b;">
+                {{ train.running_days }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="margin-top:16px;text-align:center;font-size:13px;color:#64748b;">
+        Status last updated by admin. Refresh for latest updates.
+        <button onclick="window.location.reload()"
+            style="margin-left:8px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);color:#a5b4fc;border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;">
+            🔄 Refresh
+        </button>
+    </div>
+</div>
+
+{% endblock %}

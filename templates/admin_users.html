@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-users-container">
+
+    <div class="admin-users-header">
+        <h2><i class="fas fa-users"></i> User Management</h2>
+        <a href="/admin" class="btn"><i class="fas fa-arrow-left"></i> Back to Admin</a>
+    </div>
+
+    <div class="admin-table">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Member Since</th>
+                <th>Bookings</th>
+                <th>Spent</th>
+                <th>Action</th>
+            </tr>
+
+            {% for item in user_stats %}
+            <tr>
+                <td>{{ item.user.id }}</td>
+                <td>
+                    <div class="user-cell">
+                        <img src="{{ url_for('static', filename='uploads/' + (item.user.profile_image or 'default.png')) }}"
+                            class="admin-user-avatar">
+                        {{ item.user.username }}
+                    </div>
+                </td>
+                <td>{{ item.user.email }}</td>
+                <td>{{ item.user.phone or "—" }}</td>
+                <td>
+                    {% if item.user.role == "admin" %}
+                    <span class="role-badge admin-role">Admin</span>
+                    {% else %}
+                    <span class="role-badge user-role">User</span>
+                    {% endif %}
+                </td>
+                <td>{{ item.user.member_since }}</td>
+                <td>{{ item.total_bookings }}</td>
+                <td>₹{{ item.total_spent }}</td>
+                <td>
+                    {% if item.user.role != "admin" %}
+                    <a href="/admin/delete_user/{{ item.user.id }}" class="btn danger"
+                        onclick="return confirm('Delete this user and all their bookings?')">
+                        Delete
+                    </a>
+                    {% else %}
+                    <span class="protected-badge">Protected</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

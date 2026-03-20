@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="form-card" style="max-width: 600px;">
+    <h2><i class="fas fa-edit"></i> Edit Train</h2>
+    <form method="POST">
+        <label>Train Number</label>
+        <input type="text" name="train_number" value="{{ train.train_number or '' }}" placeholder="Train Number">
+
+        <label>Train Name</label>
+        <input type="text" name="name" value="{{ train.train_name }}" required>
+
+        <label>Source</label>
+        <input type="text" name="source" value="{{ train.source }}" required>
+
+        <label>Destination</label>
+        <input type="text" name="destination" value="{{ train.destination }}" required>
+
+        <label>Departure Time</label>
+        <input type="text" name="departure" value="{{ train.departure }}" required>
+
+        <label>Arrival Time</label>
+        <input type="text" name="arrival" value="{{ train.arrival }}" required>
+
+        <label>Total Seats</label>
+        <input type="number" name="seats" value="{{ train.total_seats }}" required>
+
+        <label>Fare (₹)</label>
+        <input type="number" step="0.01" name="fare" value="{{ train.fare }}" required>
+
+        <label>Running Days</label>
+        <input type="text" name="running_days" value="{{ train.running_days or 'Mon,Tue,Wed,Thu,Fri,Sat,Sun' }}"
+            placeholder="Mon,Tue,Wed,Thu,Fri,Sat,Sun">
+        <small class="form-hint">Comma-separated: Mon,Tue,Wed,Thu,Fri,Sat,Sun</small>
+
+        <button class="btn" style="width:100%; margin-top:15px;">Update Train</button>
+    </form>
+    <div class="form-links">
+        <a href="/admin"><i class="fas fa-arrow-left"></i> Back to Admin</a>
+    </div>
+</div>
+
+{% endblock %}

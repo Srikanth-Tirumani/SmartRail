@@ -1,0 +1,1294 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    /* ═══════════════════════════════════════════
+   SMARTRAIL — PREMIUM HOME v2
+   Works inside .content (sidebar layout)
+   ═══════════════════════════════════════════ */
+
+    /* Remove default content padding/margin for hero */
+    .content {
+        padding: 0 !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    /* ─── HERO ─────────────────────────────────── */
+    .hp-hero {
+        position: relative;
+        min-height: 88vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 60px 32px 80px;
+        background: #030712;
+    }
+
+    /* Layered gradient aura */
+    .hp-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background:
+            radial-gradient(ellipse 90% 60% at 50% -10%, rgba(99, 102, 241, .45) 0%, transparent 65%),
+            radial-gradient(ellipse 50% 50% at 85% 80%, rgba(139, 92, 246, .22) 0%, transparent 55%),
+            radial-gradient(ellipse 40% 35% at 5% 70%, rgba(6, 182, 212, .18) 0%, transparent 50%);
+        animation: auraPulse 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes auraPulse {
+        0% {
+            opacity: 1;
+            filter: hue-rotate(0deg);
+        }
+
+        100% {
+            opacity: .85;
+            filter: hue-rotate(25deg);
+        }
+    }
+
+    /* Dot-grid */
+    .hp-hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background-image: radial-gradient(circle, rgba(99, 102, 241, .18) 1px, transparent 1px);
+        background-size: 28px 28px;
+        mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    /* Glowing orbs */
+    .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(70px);
+        z-index: 0;
+    }
+
+    .orb-a {
+        width: 320px;
+        height: 320px;
+        background: rgba(99, 102, 241, .16);
+        top: -60px;
+        right: 10%;
+        animation: floatOrb 8s ease-in-out infinite alternate;
+    }
+
+    .orb-b {
+        width: 220px;
+        height: 220px;
+        background: rgba(139, 92, 246, .13);
+        bottom: 60px;
+        left: 5%;
+        animation: floatOrb 6s ease-in-out infinite alternate-reverse;
+    }
+
+    .orb-c {
+        width: 160px;
+        height: 160px;
+        background: rgba(6, 182, 212, .11);
+        top: 40%;
+        right: 2%;
+        animation: floatOrb 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+        from {
+            transform: translateY(0) scale(1);
+        }
+
+        to {
+            transform: translateY(-28px) scale(1.06);
+        }
+    }
+
+    /* Moving track at bottom */
+    .hp-track {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        z-index: 1;
+        background: linear-gradient(90deg,
+                transparent 0%, rgba(99, 102, 241, .8) 30%,
+                rgba(167, 139, 250, 1) 50%, rgba(99, 102, 241, .8) 70%, transparent 100%);
+        box-shadow: 0 0 18px 3px rgba(99, 102, 241, .5);
+    }
+
+    .hp-train {
+        position: absolute;
+        bottom: 5px;
+        left: -100px;
+        z-index: 2;
+        font-size: 26px;
+        animation: trainSlide 10s linear infinite;
+        filter: drop-shadow(0 0 12px rgba(99, 102, 241, .9));
+    }
+
+    @keyframes trainSlide {
+        0% {
+            left: -100px
+        }
+
+        100% {
+            left: calc(100% + 100px)
+        }
+    }
+
+    /* Hero inner */
+    .hero-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        max-width: 760px;
+        width: 100%;
+    }
+
+    .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(99, 102, 241, .12);
+        border: 1px solid rgba(99, 102, 241, .4);
+        border-radius: 30px;
+        padding: 5px 18px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: #a5b4fc;
+        text-transform: uppercase;
+        margin-bottom: 24px;
+    }
+
+    .badge-dot {
+        width: 7px;
+        height: 7px;
+        background: #6366f1;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #6366f1;
+        animation: blink 1.6s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+
+        0%,
+        100% {
+            opacity: 1;
+            transform: scale(1)
+        }
+
+        50% {
+            opacity: .4;
+            transform: scale(1.6)
+        }
+    }
+
+    .hero-h1 {
+        font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+        font-weight: 900;
+        line-height: 1.1;
+        margin: 0 0 18px;
+        background: linear-gradient(135deg, #fff 25%, #c7d2fe 60%, #818cf8 90%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-h1 .hl {
+        background: linear-gradient(90deg, #06b6d4, #6366f1, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-sub {
+        font-size: 1.05rem;
+        color: #94a3b8;
+        max-width: 520px;
+        line-height: 1.75;
+        margin: 0 0 36px;
+    }
+
+    /* ─── SEARCH WIDGET ─────────────────────────── */
+    .sw {
+        width: 100%;
+        max-width: 620px;
+        background: rgba(8, 15, 30, .9);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(99, 102, 241, .35);
+        border-radius: 18px;
+        padding: 22px 24px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .05);
+        margin-bottom: 28px;
+    }
+
+    .sw-grid {
+        display: grid;
+        grid-template-columns: 1fr 38px 1fr;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    @media(max-width:540px) {
+        .sw-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sw-swap-btn {
+            display: none;
+        }
+    }
+
+    .sw-field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(255, 255, 255, .06);
+        border: 1px solid rgba(255, 255, 255, .09);
+        border-radius: 12px;
+        padding: 11px 14px;
+        transition: border-color .2s, background .2s;
+    }
+
+    .sw-field:focus-within {
+        border-color: rgba(99, 102, 241, .6);
+        background: rgba(99, 102, 241, .08);
+    }
+
+    .sw-field span {
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .sw-field input {
+        background: none;
+        border: none;
+        outline: none;
+        color: #e2e8f0;
+        font-size: 14px;
+        width: 100%;
+    }
+
+    .sw-field input::placeholder {
+        color: #475569;
+    }
+
+    .sw-swap-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: rgba(99, 102, 241, .15);
+        border: 1px solid rgba(99, 102, 241, .35);
+        color: #818cf8;
+        font-size: 17px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all .25s;
+        flex-shrink: 0;
+        margin: 0 auto;
+    }
+
+    .sw-swap-btn:hover {
+        background: rgba(99, 102, 241, .3);
+        transform: rotate(180deg);
+    }
+
+    .sw-search-btn {
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: #fff;
+        font-weight: 700;
+        font-size: 15px;
+        border: none;
+        border-radius: 11px;
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 20px rgba(99, 102, 241, .4);
+    }
+
+    .sw-search-btn:hover {
+        background: linear-gradient(135deg, #818cf8, #6366f1);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(99, 102, 241, .55);
+    }
+
+    /* Popular routes */
+    .pop-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 32px;
+    }
+
+    .pop-pill {
+        background: rgba(255, 255, 255, .04);
+        border: 1px solid rgba(255, 255, 255, .09);
+        border-radius: 50px;
+        padding: 5px 14px;
+        font-size: 12px;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all .2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .pop-pill:hover {
+        background: rgba(99, 102, 241, .15);
+        border-color: rgba(99, 102, 241, .4);
+        color: #c7d2fe;
+    }
+
+    /* Hero action buttons */
+    .hero-btns {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .btn-glow {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 13px 28px;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .25s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 3px 20px rgba(99, 102, 241, .45);
+    }
+
+    .btn-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 32px rgba(99, 102, 241, .65);
+        color: #fff;
+    }
+
+    .btn-outline {
+        background: rgba(255, 255, 255, .05);
+        border: 1px solid rgba(255, 255, 255, .15);
+        color: #e2e8f0;
+        border-radius: 12px;
+        padding: 13px 28px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .25s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        backdrop-filter: blur(8px);
+    }
+
+    .btn-outline:hover {
+        background: rgba(255, 255, 255, .1);
+        border-color: rgba(255, 255, 255, .3);
+        color: #fff;
+    }
+
+    /* ─── SCROLLING TICKER ──────────────────────── */
+    .ticker-wrap {
+        overflow: hidden;
+        background: rgba(99, 102, 241, .07);
+        border-top: 1px solid rgba(99, 102, 241, .18);
+        border-bottom: 1px solid rgba(99, 102, 241, .18);
+        padding: 9px 0;
+    }
+
+    .ticker-inner {
+        display: inline-flex;
+        gap: 80px;
+        white-space: nowrap;
+        animation: ticker 28s linear infinite;
+    }
+
+    .ticker-inner:hover {
+        animation-play-state: paused;
+    }
+
+    @keyframes ticker {
+        0% {
+            transform: translateX(0)
+        }
+
+        100% {
+            transform: translateX(-50%)
+        }
+    }
+
+    .tick-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        color: #94a3b8;
+    }
+
+    .tick-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .td-green {
+        background: #22c55e;
+        box-shadow: 0 0 6px #22c55e;
+    }
+
+    .td-amber {
+        background: #f59e0b;
+        box-shadow: 0 0 6px #f59e0b;
+    }
+
+    /* ─── SECTION WRAPPER ───────────────────────── */
+    .hp-sec {
+        padding: 70px 32px;
+    }
+
+    .hp-sec.alt {
+        background: rgba(255, 255, 255, .018);
+    }
+
+    .sec-label {
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #6366f1;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .sec-h2 {
+        text-align: center;
+        font-size: clamp(1.5rem, 3vw, 2.2rem);
+        font-weight: 800;
+        color: #f1f5f9;
+        margin: 0 0 10px;
+    }
+
+    .sec-p {
+        text-align: center;
+        color: #64748b;
+        font-size: 14px;
+        max-width: 460px;
+        margin: 0 auto 44px;
+        line-height: 1.7;
+    }
+
+    /* ─── STATS ─────────────────────────────────── */
+    .stats-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 860px;
+        margin: 0 auto;
+        border: 1px solid rgba(255, 255, 255, .07);
+        border-radius: 18px;
+        overflow: hidden;
+        gap: 1px;
+        background: rgba(255, 255, 255, .05);
+    }
+
+    .stat-box {
+        flex: 1 1 200px;
+        background: rgba(5, 12, 28, .8);
+        padding: 30px 16px;
+        text-align: center;
+        backdrop-filter: blur(12px);
+        transition: background .25s;
+    }
+
+    .stat-box:hover {
+        background: rgba(99, 102, 241, .1);
+    }
+
+    .stat-n {
+        font-size: 2.3rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #a5b4fc, #6366f1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: block;
+    }
+
+    .stat-l {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    /* ─── HOW IT WORKS ──────────────────────────── */
+    .steps-wrap {
+        max-width: 820px;
+        margin: 0 auto;
+    }
+
+    .steps-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .step-card {
+        flex: 1 1 180px;
+        max-width: 250px;
+        background: rgba(8, 14, 28, .8);
+        border: 1px solid rgba(255, 255, 255, .07);
+        border-radius: 16px;
+        padding: 26px 16px;
+        text-align: center;
+        position: relative;
+        transition: all .3s;
+        cursor: default;
+    }
+
+    .step-card:hover {
+        border-color: rgba(99, 102, 241, .4);
+        transform: translateY(-5px);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+    }
+
+    .step-num {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: #fff;
+        font-weight: 800;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 14px;
+        box-shadow: 0 4px 16px rgba(99, 102, 241, .6);
+    }
+
+    .step-ico {
+        font-size: 24px;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .step-ttl {
+        font-size: 14px;
+        font-weight: 700;
+        color: #e2e8f0;
+        margin-bottom: 6px;
+    }
+
+    .step-dsc {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.55;
+    }
+
+    /* ─── CLASS SHOWCASE ────────────────────────── */
+    .class-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .cls-card {
+        flex: 1 1 140px;
+        max-width: 180px;
+        border-radius: 16px;
+        padding: 24px 14px;
+        text-align: center;
+        border: 1px solid;
+        transition: all .3s;
+        position: relative;
+        overflow: hidden;
+        cursor: default;
+    }
+
+    .cls-card:hover {
+        transform: scale(1.06) translateY(-3px);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+    }
+
+    .cls-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, .45));
+    }
+
+    .cls-ico {
+        font-size: 30px;
+        margin-bottom: 10px;
+        display: block;
+        position: relative;
+        z-index: 1;
+    }
+
+    .cls-code {
+        font-size: 18px;
+        font-weight: 900;
+        position: relative;
+        z-index: 1;
+        margin-bottom: 3px;
+    }
+
+    .cls-nm {
+        font-size: 11px;
+        position: relative;
+        z-index: 1;
+        opacity: .75;
+    }
+
+    .cls-price {
+        font-size: 11px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+        margin-top: 6px;
+        opacity: .85;
+    }
+
+    /* ─── FEATURE CARDS ─────────────────────────── */
+    .feat-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .feat-card {
+        flex: 1 1 280px;
+        max-width: 320px;
+        background: rgba(8, 14, 28, .8);
+        border: 1px solid rgba(255, 255, 255, .07);
+        border-radius: 16px;
+        padding: 26px;
+        position: relative;
+        overflow: hidden;
+        transition: all .3s;
+        backdrop-filter: blur(8px);
+    }
+
+    .feat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--accent, #6366f1);
+        opacity: 0;
+        transition: opacity .3s;
+    }
+
+    .feat-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(99, 102, 241, .3);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, .45);
+    }
+
+    .feat-card:hover::before {
+        opacity: 1;
+    }
+
+    .feat-ico {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 16px;
+    }
+
+    .feat-ttl {
+        font-size: 15px;
+        font-weight: 700;
+        color: #e2e8f0;
+        margin-bottom: 7px;
+    }
+
+    .feat-dsc {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    /* ─── TESTIMONIALS ──────────────────────────── */
+    .testi-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .testi-card {
+        flex: 1 1 280px;
+        max-width: 350px;
+        background: rgba(8, 14, 28, .85);
+        border: 1px solid rgba(255, 255, 255, .07);
+        border-radius: 16px;
+        padding: 22px;
+        transition: transform .25s;
+    }
+
+    .testi-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .testi-stars {
+        color: #f59e0b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .testi-txt {
+        font-size: 13px;
+        color: #94a3b8;
+        line-height: 1.65;
+        margin-bottom: 14px;
+        font-style: italic;
+    }
+
+    .testi-author {
+        font-size: 13px;
+        font-weight: 700;
+        color: #e2e8f0;
+    }
+
+    .testi-city {
+        font-size: 11px;
+        color: #6366f1;
+    }
+
+    /* ─── CTA BANNER ────────────────────────────── */
+    .cta-banner {
+        margin: 0 32px 70px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, .2), rgba(139, 92, 246, .15));
+        border: 1px solid rgba(99, 102, 241, .3);
+        border-radius: 20px;
+        padding: 56px 36px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-banner::before {
+        content: '';
+        position: absolute;
+        top: -80px;
+        right: -60px;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: rgba(99, 102, 241, .12);
+        filter: blur(40px);
+    }
+
+    .cta-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -60px;
+        left: -50px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(139, 92, 246, .1);
+        filter: blur(30px);
+    }
+
+    .cta-h2 {
+        font-size: clamp(1.5rem, 3vw, 2.1rem);
+        font-weight: 900;
+        color: #fff;
+        margin: 0 0 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-p {
+        color: #94a3b8;
+        font-size: 15px;
+        margin: 0 0 28px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-btns {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 1;
+    }
+    /* ─── LIGHT MODE OVERRIDES ─────────────────── */
+    body.light-mode .hp-hero {
+        background: #f8fafc;
+    }
+    body.light-mode .hp-hero::before {
+        background:
+            radial-gradient(ellipse 90% 60% at 50% -10%, rgba(99, 102, 241, .15) 0%, transparent 65%),
+            radial-gradient(ellipse 50% 50% at 85% 80%, rgba(139, 92, 246, .12) 0%, transparent 55%),
+            radial-gradient(ellipse 40% 35% at 5% 70%, rgba(6, 182, 212, .1) 0%, transparent 50%);
+    }
+    body.light-mode .hp-hero::after {
+        background-image: radial-gradient(circle, rgba(99, 102, 241, .08) 1px, transparent 1px);
+    }
+    body.light-mode .hero-h1 {
+        background: linear-gradient(135deg, #0f172a 25%, #334155 60%, #475569 90%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    body.light-mode .hero-sub {
+        color: #475569;
+    }
+    body.light-mode .sw {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        box-shadow: 0 24px 64px rgba(99, 102, 241, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    body.light-mode .sw-field {
+        background: rgba(248, 250, 252, 0.8);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    body.light-mode .sw-field input {
+        color: #1e293b;
+    }
+    body.light-mode .sw-field input::placeholder {
+        color: #94a3b8;
+    }
+    body.light-mode .pop-pill {
+        background: rgba(255, 255, 255, 0.6);
+        border: 1px solid rgba(203, 213, 225, 0.6);
+        color: #475569;
+    }
+    body.light-mode .pop-pill:hover {
+        background: rgba(99, 102, 241, 0.1);
+        border-color: rgba(99, 102, 241, 0.4);
+        color: #4f46e5;
+    }
+    body.light-mode .ticker-wrap {
+        background: rgba(99, 102, 241, 0.04);
+        border-top: 1px solid rgba(99, 102, 241, 0.1);
+        border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+    }
+    body.light-mode .tick-item {
+        color: #64748b;
+    }
+    body.light-mode .hp-sec.alt {
+        background: rgba(241, 245, 249, 0.5);
+    }
+    body.light-mode .sec-h2 {
+        color: #0f172a;
+    }
+    body.light-mode .stat-box {
+        background: rgba(255, 255, 255, 0.8);
+    }
+    body.light-mode .stat-box:hover {
+        background: rgba(255, 255, 255, 1);
+        box-shadow: 0 10px 25px rgba(99, 102, 241, 0.05);
+    }
+    body.light-mode .stats-grid {
+        border-color: rgba(226, 232, 240, 0.8);
+        background: rgba(248, 250, 252, 0.5);
+    }
+    body.light-mode .step-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    body.light-mode .step-card:hover {
+        border-color: rgba(99, 102, 241, 0.3);
+        box-shadow: 0 16px 40px rgba(99, 102, 241, 0.12);
+    }
+    body.light-mode .step-ttl, body.light-mode .feat-ttl, body.light-mode .testi-author {
+        color: #0f172a;
+    }
+    body.light-mode .step-dsc, body.light-mode .feat-dsc, body.light-mode .testi-txt {
+        color: #475569;
+    }
+    body.light-mode .cls-card {
+        background: rgba(255, 255, 255, 0.8) !important;
+        border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    }
+    body.light-mode .cls-card::before {
+        background: linear-gradient(180deg, transparent 50%, rgba(255, 255, 255, 0.8));
+    }
+    body.light-mode .cls-card:hover {
+        box-shadow: 0 16px 40px rgba(99, 102, 241, 0.15);
+        border-color: rgba(99, 102, 241, 0.3) !important;
+    }
+    body.light-mode .cls-code {
+        color: #0f172a;
+    }
+    body.light-mode .cls-nm, body.light-mode .cls-price {
+        color: #475569;
+    }
+    body.light-mode .feat-card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    body.light-mode .feat-card:hover {
+        box-shadow: 0 16px 48px rgba(99, 102, 241, 0.1);
+        border-color: rgba(99, 102, 241, 0.3);
+    }
+    body.light-mode .testi-card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+    }
+    body.light-mode .testi-card:hover {
+        box-shadow: 0 10px 25px rgba(99, 102, 241, 0.08);
+    }
+    body.light-mode .cta-banner {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(139, 92, 246, 0.05));
+        border: 1px solid rgba(99, 102, 241, 0.15);
+    }
+    body.light-mode .cta-h2 {
+        color: #0f172a;
+    }
+    body.light-mode .cta-p {
+        color: #475569;
+    }
+    body.light-mode .btn-outline {
+        color: #4f46e5;
+        border-color: rgba(99, 102, 241, 0.3);
+        background: rgba(255, 255, 255, 0.5);
+    }
+    body.light-mode .btn-outline:hover {
+        background: rgba(99, 102, 241, 0.1);
+        color: #4338ca;
+    }
+    body.light-mode .badge-pill {
+        background: rgba(99, 102, 241, .08);
+        color: #6366f1;
+        border-color: rgba(99, 102, 241, .2);
+    }
+</style>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+     ═══════════════════════════════════════════ -->
+<div class="hp-hero">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="hp-track"></div>
+    <div class="hp-train">🚆</div>
+
+    <div class="hero-inner">
+        <div class="badge-pill">
+            <div class="badge-dot"></div> India's Smartest Rail Booking
+        </div>
+
+        <h1 class="hero-h1">Book Trains.<br><span class="hl">Travel Smarter.</span></h1>
+
+        <p class="hero-sub">
+            Real-time seats · IRCTC-style berth selection ·
+            Instant PNR tracking · UPI payments — all in one beautiful platform.
+        </p>
+
+        <!-- Quick Search -->
+        <form class="sw" action="/search" method="POST" id="heroSearch">
+            <div class="sw-grid">
+                <div class="sw-field">
+                    <span>🚉</span>
+                    <input type="text" name="source" id="srcInput" placeholder="From — city or station" required
+                        autocomplete="off">
+                </div>
+                <button type="button" class="sw-swap-btn" onclick="swapFields()" title="Swap">⇄</button>
+                <div class="sw-field">
+                    <span>📍</span>
+                    <input type="text" name="destination" id="dstInput" placeholder="To — city or station" required
+                        autocomplete="off">
+                </div>
+            </div>
+            <button type="submit" class="sw-search-btn">
+                <i class="fas fa-search"></i> Search Trains
+            </button>
+        </form>
+
+        <!-- Popular Routes -->
+        <div class="pop-pills">
+            <span style="font-size:11px;color:#475569;align-self:center;">✨ Popular:</span>
+            {% for f,t in
+            [('Hyderabad','Bangalore'),('Mumbai','Delhi'),('Delhi','Jaipur'),('Chennai','Mumbai'),('Vijayawada','Hyderabad')]
+            %}
+            <span class="pop-pill" data-from="{{ f }}" data-to="{{ t }}">{{ f }} → {{ t }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="hero-btns">
+            {% if not session.get('user_id') %}
+            <a href="/register" class="btn-glow">🚀 Get Started Free</a>
+            <a href="/login" class="btn-outline">🔑 Login</a>
+            {% else %}
+            <a href="/search" class="btn-glow">🔍 Search Trains</a>
+            <a href="/dashboard" class="btn-outline">📊 Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LIVE STATUS TICKER
+     ═══════════════════════════════════════════ -->
+<div class="ticker-wrap">
+    <div class="ticker-inner" id="tickerInner">
+        {% set trains = [
+        ('Deccan Express 12345','On Time','green'),
+        ('Rajdhani Express 12347','On Time','green'),
+        ('Charminar Express 12346','Delayed 5 min','amber'),
+        ('Duronto Express 12351','On Time','green'),
+        ('Shatabdi Express 12350','On Time','green'),
+        ('Garib Rath 12352','On Time','green'),
+        ('Mumbai Express 12390','Delayed 12 min','amber'),
+        ('Deccan Express 12345','On Time','green'),
+        ('Rajdhani Express 12347','On Time','green'),
+        ('Charminar Express 12346','Delayed 5 min','amber'),
+        ('Duronto Express 12351','On Time','green'),
+        ('Shatabdi Express 12350','On Time','green'),
+        ] %}
+        {% for name, status, color in trains %}
+        <span class="tick-item">
+            <span class="tick-dot td-{{ color }}"></span>
+            <strong style="color:#c7d2fe;">{{ name }}</strong>
+            <span>— {{ status }}</span>
+        </span>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     STATS
+     ═══════════════════════════════════════════ -->
+<div class="hp-sec">
+    <div class="stats-grid">
+        <div class="stat-box">
+            <span class="stat-n counter-val" data-target="{{ train_count }}">0</span>
+            <div class="stat-l">🚆 Active Trains</div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-n counter-val" data-target="{{ user_count }}">0</span>
+            <div class="stat-l">👤 Registered Users</div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-n counter-val" data-target="{{ booking_count }}">0</span>
+            <div class="stat-l">🎫 Tickets Booked</div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-n counter-val" data-target="28">0</span>
+            <div class="stat-l">🏙️ Cities Connected</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HOW IT WORKS
+     ═══════════════════════════════════════════ -->
+<div class="hp-sec alt">
+    <div class="steps-wrap">
+        <div class="sec-label">Simple Process</div>
+        <h2 class="sec-h2">Book Your Ticket in 4 Steps</h2>
+        <p class="sec-p">From search to seat — done in under 2 minutes</p>
+        <div class="steps-grid">
+            {% for num, ico, ttl, dsc in [
+            ('1','🔍','Search','Enter source & destination with your travel date'),
+            ('2','🪑','Pick a Class','Choose General, Sleeper, 3AC, 2AC or 1AC'),
+            ('3','✏️','Fill Details','Add passenger info & berth preference'),
+            ('4','💳','Pay & Board','Pay via UPI and download your e-ticket instantly')
+            ] %}
+            <div class="step-card">
+                <span class="step-ico">{{ ico }}</span>
+                <div class="step-num">{{ num }}</div>
+                <div class="step-ttl">{{ ttl }}</div>
+                <div class="step-dsc">{{ dsc }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TRAVEL CLASSES
+     ═══════════════════════════════════════════ -->
+<div class="hp-sec">
+    <div class="sec-label">Seat Classes</div>
+    <h2 class="sec-h2">Choose Your Comfort</h2>
+    <p class="sec-p">Every budget, every comfort level — covered</p>
+    <div class="class-grid">
+        {% for code, name, ico, bg, border, col, price in [
+        ('GN','General','🪑','rgba(71,85,105,.18)','rgba(71,85,105,.5)','#94a3b8','Budget'),
+        ('SL','Sleeper','🛏️','rgba(59,130,246,.12)','rgba(59,130,246,.4)','#93c5fd','Economy'),
+        ('3A','AC 3 Tier','❄️','rgba(52,211,153,.1)','rgba(52,211,153,.4)','#6ee7b7','Standard'),
+        ('2A','AC 2 Tier','❄️','rgba(245,158,11,.1)','rgba(245,158,11,.4)','#fcd34d','Premium'),
+        ('1A','First Class','👑','rgba(167,139,250,.1)','rgba(167,139,250,.4)','#c4b5fd','Luxury'),
+        ] %}
+        <div class="cls-card" style="background:{{ bg }};border-color:{{ border }};color:{{ col }};">
+            <span class="cls-ico">{{ ico }}</span>
+            <div class="cls-code">{{ code }}</div>
+            <div class="cls-nm">{{ name }}</div>
+            <div class="cls-price">{{ price }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     FEATURES
+     ═══════════════════════════════════════════ -->
+<div class="hp-sec alt">
+    <div class="sec-label">Why SmartRail</div>
+    <h2 class="sec-h2">Everything You Need</h2>
+    <p class="sec-p">Powerful features for the modern Indian traveller</p>
+    <div class="feat-grid">
+        {% for ico, ttl, dsc, bg, accent in [
+        ('🔍','Smart Search','Search trains by name, city or route with live filters.',
+        'rgba(99,102,241,.1)','linear-gradient(90deg,#6366f1,#06b6d4)'),
+        ('🛏️','Berth Preference','Pick Lower, Middle, Upper or Side berth — per passenger.',
+        'rgba(34,197,94,.08)','linear-gradient(90deg,#22c55e,#059669)'),
+        ('📱','Live PNR','Real-time booking status and PNR lookup with one click.',
+        'rgba(245,158,11,.08)','linear-gradient(90deg,#f59e0b,#ef4444)'),
+        ('💳','UPI Payments','Pay via GPay, PhonePe, Paytm or Wallet — zero friction.',
+        'rgba(6,182,212,.08)','linear-gradient(90deg,#06b6d4,#6366f1)'),
+        ('🏆','Loyalty Points','Earn 10 pts per booking. Redeem for discounts anytime.',
+        'rgba(167,139,250,.08)','linear-gradient(90deg,#a78bfa,#6366f1)'),
+        ('🔄','Auto Waitlist','Get auto-confirmed when a seat frees up. Never miss out.',
+        'rgba(249,115,22,.08)','linear-gradient(90deg,#f97316,#eab308)'),
+        ('💰','Instant Refunds','Cancel anytime — wallet refunds processed immediately.',
+        'rgba(34,197,94,.07)','linear-gradient(90deg,#22c55e,#06b6d4)'),
+        ('📄','E-Ticket PDF','Download boarding-ready PDFs offline, anytime.',
+        'rgba(226,232,240,.04)','linear-gradient(90deg,#94a3b8,#64748b)'),
+        ('🔒','Bank-Grade Security','Rate limiting, hashed passwords and session protection.',
+        'rgba(99,102,241,.08)','linear-gradient(90deg,#6366f1,#8b5cf6)'),
+        ] %}
+        <div class="feat-card" style="--accent:{{ accent }}">
+            <div class="feat-ico" style="background:{{ bg }}">{{ ico }}</div>
+            <div class="feat-ttl">{{ ttl }}</div>
+            <div class="feat-dsc">{{ dsc }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TESTIMONIALS
+     ═══════════════════════════════════════════ -->
+<div class="hp-sec">
+    <div class="sec-label">What Travellers Say</div>
+    <h2 class="sec-h2">Loved by Passengers</h2>
+    <p class="sec-p">Real reviews from SmartRail users across India</p>
+    <div class="testi-grid">
+        {% for stars, txt, name, city in [
+        ('★★★★★','Booked my Hyderabad–Bangalore ticket in under 60 seconds! The berth selection UI is exactly like IRCTC
+        but 10x faster.','Priya S.','Hyderabad'),
+        ('★★★★★','Loyalty points system is great — saved ₹50 on my 3rd booking automatically. The PDF ticket downloaded
+        instantly.','Rahul M.','Pune'),
+        ('★★★★☆','Wallet top-up via UPI QR is super convenient. Cancelled a ticket at midnight and got refund in 2
+        minutes!','Ananya K.','Bangalore'),
+        ] %}
+        <div class="testi-card">
+            <div class="testi-stars">{{ stars }}</div>
+            <div class="testi-txt">"{{ txt }}"</div>
+            <div class="testi-author">{{ name }}</div>
+            <div class="testi-city">📍 {{ city }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CTA BANNER
+     ═══════════════════════════════════════════ -->
+<div style="padding:0 32px 72px;">
+    <div class="cta-banner">
+        <h2 class="cta-h2">Ready to Board? 🚆</h2>
+        <p class="cta-p">Join thousands of travellers booking smarter with SmartRail every day.</p>
+        <div class="cta-btns">
+            {% if not session.get('user_id') %}
+            <a href="/register" class="btn-glow">🚀 Create Free Account</a>
+            <a href="/pnr" class="btn-outline">🔎 Check PNR Status</a>
+            {% else %}
+            <a href="/search" class="btn-glow">🔍 Search Trains Now</a>
+            <a href="/wallet" class="btn-outline">💳 My Wallet</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    /* Counter animation */
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            const el = e.target, tgt = +el.dataset.target || 0;
+            let n = 0;
+            const step = Math.max(1, Math.ceil(tgt / 55));
+            const t = setInterval(() => {
+                n = Math.min(n + step, tgt);
+                el.textContent = n + '+';
+                if (n >= tgt) clearInterval(t);
+            }, 32);
+            obs.unobserve(el);
+        });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.counter-val').forEach(el => obs.observe(el));
+
+    /* Swap search inputs */
+    function swapFields() {
+        const src = document.getElementById('srcInput');
+        const dst = document.getElementById('dstInput');
+        [src.value, dst.value] = [dst.value, src.value];
+    }
+
+    /* Popular route pills */
+    document.querySelectorAll('.pop-pill').forEach(p => {
+        p.addEventListener('click', () => {
+            document.getElementById('srcInput').value = p.dataset.from;
+            document.getElementById('dstInput').value = p.dataset.to;
+            document.getElementById('heroSearch').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+</script>
+
+{% endblock %}

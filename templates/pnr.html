@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="pnr-container">
+
+    <!-- Page Title -->
+    <div class="page-header">
+        <h2><i class="fas fa-search"></i> Check PNR Status</h2>
+        <p>Track your railway booking instantly</p>
+    </div>
+
+    <!-- PNR Search Form -->
+    <form method="POST" class="pnr-form">
+        <div class="pnr-input-group">
+            <input type="text" 
+                   name="pnr" 
+                   placeholder="Enter 10 Digit PNR Number" 
+                   required>
+            <button type="submit" class="btn">
+                <i class="fas fa-check-circle"></i> Check
+            </button>
+        </div>
+    </form>
+
+    <!-- RESULT CARD -->
+    {% if booking %}
+    <div class="pnr-card {{ booking.status|lower }}">
+
+        <div class="pnr-header">
+            <h3>PNR: {{ booking.pnr }}</h3>
+
+            {% if booking.status == "CONFIRMED" %}
+                <span class="status-badge confirmed">
+                    <i class="fas fa-check-circle"></i> Confirmed
+                </span>
+            {% else %}
+                <span class="status-badge cancelled">
+                    <i class="fas fa-times-circle"></i> Cancelled
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="pnr-details">
+            <p><i class="fas fa-user"></i> Passenger: {{ booking.passenger_name }}</p>
+            <p><i class="fas fa-calendar"></i> Journey Date: {{ booking.journey_date }}</p>
+            <p><i class="fas fa-chair"></i> Seat: {{ booking.seat_number }}</p>
+        </div>
+
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

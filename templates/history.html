@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="history-container">
+    <h2 class="history-title"><i class="fas fa-ticket-alt"></i> My Bookings</h2>
+
+    <!-- Filter Bar -->
+    <div
+        style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;margin-bottom:20px;">
+        <form method="GET" action="/history" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+            <div>
+                <label style="font-size:12px;color:#94a3b8;">Filter by Status</label>
+                <select name="status" style="display:block;margin-top:4px;">
+                    <option value="" {% if not filter_status %}selected{% endif %}>All</option>
+                    <option value="CONFIRMED" {% if filter_status=='CONFIRMED' %}selected{% endif %}>Confirmed</option>
+                    <option value="CANCELLED" {% if filter_status=='CANCELLED' %}selected{% endif %}>Cancelled</option>
+                    <option value="PENDING" {% if filter_status=='PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="WL" {% if filter_status=='WL' %}selected{% endif %}>Waiting List</option>
+                    <option value="EXPIRED" {% if filter_status=='EXPIRED' %}selected{% endif %}>Expired</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-size:12px;color:#94a3b8;">Journey Date</label>
+                <input type="date" name="date" value="{{ filter_date }}" style="display:block;margin-top:4px;">
+            </div>
+            <div>
+                <label style="font-size:12px;color:#94a3b8;">Search by PNR</label>
+                <input type="text" name="pnr" value="{{ filter_pnr }}" placeholder="Enter PNR..."
+                    style="display:block;margin-top:4px;max-width:140px;">
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button type="submit" class="btn" style="padding:8px 16px;font-size:13px;">🔍 Apply</button>
+                <a href="/history" class="btn"
+                    style="padding:8px 16px;font-size:13px;background:rgba(255,255,255,0.08);">✕ Clear</a>
+            </div>
+        </form>
+    </div>
+
+    {% if bookings %}
+    <div class="history-grid">
+        {% for item in bookings_with_trains %}
+        {% set b = item.booking %}
+        {% set train = item.train %}
+        <div class="history-card {{ b.status|lower }}">
+            <div class="history-header">
+                <div>
+                    <h3>PNR: {{ b.pnr }}</h3>
+                    {% if train %}
+                    <small style="color:#94a3b8;">{{ train.source }} → {{ train.destination }}</small>
+                    {% endif %}
+                </div>
+                <span class="status-badge {{ b.status|lower }}"
+                    style="{% if b.status.startswith('WL') %}background:rgba(251,191,36,0.2);color:#f59e0b;border-color:#f59e0b;{% endif %}">
+                    {{ b.status }}
+                </span>
+            </div>
+            <div class="history-body">
+                <div class="history-info">
+                    <p><i class="fas fa-train"></i> {{ item.train_name }}</p>
+                    <p><i class="fas fa-users"></i> {{ b.passenger_count }} Passenger(s)</p>
+                    <p><i class="fas fa-calendar"></i> {{ b.journey_date }}</p>
+                    <p><i class="fas fa-chair"></i> Class: {{ b.class_type }} {% if b.seat_number %}| Seat: {{
+                        b.seat_number }}{% endif %}</p>
+                    <p><i class="fas fa-rupee-sign"></i> ₹{{ b.fare_paid }}</p>
+                    {% if b.status == "CANCELLED" and b.refund_amount > 0 %}
+                    <p style="color:#22c55e;"><i class="fas fa-undo"></i> Refund: ₹{{ b.refund_amount }}</p>
+                    {% endif %}
+                    {% if b.payment_method and b.payment_method != 'pending' %}
+                    <p style="font-size:12px;color:#64748b;">Paid via: {{ b.payment_method|title }}</p>
+                    {% endif %}
+                </div>
+                <div class="history-actions">
+                    {% if b.status == "CONFIRMED" %}
+                    <a href="/cancel/{{ b.id }}" class="btn cancel-btn"
+                        onclick="return confirm('Are you sure you want to cancel this booking? Refund will be credited to wallet.')">
+                        Cancel
+                    </a>
+                    <a href="/download/{{ b.id }}" class="btn download-btn">Download</a>
+                    {% elif b.status == "PENDING" %}
+                    <a href="/payment/{{ b.id }}" class="btn"
+                        style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:13px;padding:8px 14px;">
+                        ⏳ Complete Payment
+                    </a>
+                    {% elif b.status == "CANCELLED" %}
+                    <span style="color:#64748b;font-size:13px;">Cancelled</span>
+                    {% elif b.status.startswith('WL') %}
+                    <span style="color:#f59e0b;font-size:13px;">{{ b.status }} – Auto-confirms on cancellation</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-bookings">
+        <i class="fas fa-train"></i>
+        <p>No bookings found</p>
+        <p style="font-size:14px;opacity:0.6;">
+            {% if filter_status or filter_date or filter_pnr %}
+            No bookings match your filters. <a href="/history">Clear filters</a>
+            {% else %}
+            Your train bookings will appear here once you make a reservation.
+            {% endif %}
+        </p>
+        <a href="/search" class="btn" style="margin-top:15px;"><i class="fas fa-search"></i> Search Trains</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

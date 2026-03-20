@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="schedule-container">
+
+    <div class="schedule-header">
+        <h1><i class="fas fa-calendar-alt"></i> Train Schedule</h1>
+        <p>Complete timetable of all available trains</p>
+    </div>
+
+    <div class="schedule-table-wrapper">
+        <table class="schedule-table">
+            <thead>
+                <tr>
+                    <th>Train No.</th>
+                    <th>Train Name</th>
+                    <th>Source</th>
+                    <th>Destination</th>
+                    <th>Departure</th>
+                    <th>Arrival</th>
+                    <th>Running Days</th>
+                    <th>Fare</th>
+                    <th>Seats</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for train in trains %}
+                <tr>
+                    <td><strong>{{ train.train_number or "N/A" }}</strong></td>
+                    <td>{{ train.train_name }}</td>
+                    <td>{{ train.source }}</td>
+                    <td>{{ train.destination }}</td>
+                    <td><i class="fas fa-clock"></i> {{ train.departure }}</td>
+                    <td><i class="fas fa-clock"></i> {{ train.arrival }}</td>
+                    <td>
+                        <div class="running-days">
+                            {% set days = (train.running_days or "Mon,Tue,Wed,Thu,Fri,Sat,Sun").split(",") %}
+                            {% for day in ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] %}
+                            <span class="day-badge {{ 'active-day' if day in days else 'inactive-day' }}">
+                                {{ day[:2] }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td class="fare-text">₹{{ train.fare }}</td>
+                    <td>
+                        <span class="seats-count {{ 'low-seats' if train.available_seats <= 10 else '' }}">
+                            {{ train.available_seats }}/{{ train.total_seats }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if session.get("user_id") %}
+                        <a href="/book/{{ train.id }}" class="btn schedule-book-btn">Book</a>
+                        {% else %}
+                        <a href="/login" class="btn schedule-book-btn">Login</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not trains %}
+    <div class="no-bookings">
+        <i class="fas fa-train"></i>
+        <p>No trains available at the moment.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
