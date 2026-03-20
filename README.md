@@ -1,59 +1,73 @@
 # 🚆 SmartRail Reservation System
 
-SmartRail is a modern, responsive, and full-featured railway reservation platform built with Python (Flask). It provides an intuitive interface for searching trains, booking tickets, managing a digital wallet, and tracking live train statuses, alongside a comprehensive admin dashboard.
+SmartRail is a premium, high-performance railway reservation platform designed for the modern Indian traveller. Features a sleek, responsive UI with both light and dark modes, real-time booking capabilities, and IRCTC-style berth selection.
+
+![SmartRail Demo](https://images.unsplash.com/photo-1474487548417-781cb71495f3?q=80&w=1200&auto=format&fit=crop)
 
 ## ✨ Features
 
-- **Smart Search & Booking:** Search for trains between cities, select your preferred travel class (1A, 2A, 3A, SL, GN), and choose your berth preference.
-- **Dynamic Seat Availability:** Real-time seat tracking and auto-waitlist functionality.
-- **Integrated Wallet System:** Top up your SmartRail wallet and enjoy seamless, zero-friction ticket purchases and instant refunds on cancellations.
-- **Live Train Status & PNR Tracking:** Check exactly where your train is and the current status of your ticket instantly.
-- **E-Tickets:** Download gorgeous, boarding-ready PDF e-tickets directly to your device.
-- **Admin Dashboard:** A secured backend panel to manage users, edit train schedules, and view revenue analytics.
-- **Responsive Premium UI:** A beautiful, glassmorphism-inspired user interface featuring full Light and Dark mode support that looks amazing on both desktop and mobile.
+- **🚀 Smart Search**: Search trains by name, city, or route with live filters.
+- **🛏️ Berth Preference**: IRCTC-style selection (Lower, Middle, Upper, Side).
+- **📱 Live PNR**: Real-time booking status and instant tracking.
+- **💳 UPI Payments**: Seamless integration for GPay, PhonePe, and Paytm via local wallet.
+- **🏆 Loyalty Points**: Earn points on every booking and redeem for discounts.
+- **🔄 Auto Waitlist**: Automatic confirmation logic when seats become available.
+- **📄 E-Ticket PDF**: Generate and download boarding-ready PDF tickets.
+- **🌗 Hybrid UI**: Premium interactive design with seamless Light/Dark mode toggling.
+- **🔒 Bank-Grade Security**: Session protection, password hashing, and rate limiting.
+- **📊 Admin Dashboard**: Comprehensive analytics for managing users and trains.
 
-## 🚀 Tech Stack
+## 🛠️ Technology Stack
 
-- **Backend:** Python, Flask, SQLite (SQLAlchemy)
-- **Frontend:** HTML5, Vanilla CSS3 (Custom Design System), JavaScript
-- **Deployment-Ready:** Configured for WSGI servers like Gunicorn.
+- **Backend**: Python / Flask
+- **Frontend**: HTML5, Vanilla CSS, JavaScript
+- **Styling**: Glassmorphism, Modern Typography (Poppins)
+- **Icons**: Font Awesome 6
+- **Server**: Gunicorn (for production)
+- **Database**: SQLite
 
-## 🛠️ Local Development Setup
+## 🚀 Getting Started
 
-To run this project locally, follow these steps:
+### Prerequisites
+- Python 3.8+
+- pip
 
-1. **Clone the repository:**
+### Installation
+
+1. **Clone the repository**
    ```bash
-   git clone https://github.com/YourUsername/SmartRail.git
+   git clone https://github.com/Srikanth-Tirumani/SmartRail.git
    cd SmartRail
    ```
 
-2. **Create and activate a virtual environment:**
+2. **Create a virtual environment**
    ```bash
    python -m venv venv
-   # On Windows:
-   venv\Scripts\activate
-   # On macOS/Linux:
-   source venv/bin/activate
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
    ```
 
-3. **Install the dependencies:**
+3. **Install dependencies**
    ```bash
    pip install -r requirements.txt
    ```
 
-4. **Run the application:**
+4. **Initialize the database**
+   *(Ensure your database initialization script has been run if applicable)*
+
+5. **Run the application**
    ```bash
    python app.py
    ```
-   The application will be running at `http://127.0.0.1:5000/`.
+   Open `http://127.0.0.1:5000` in your browser.
 
-## 🌐 Deployment (Render.com)
+## 🌐 Deployment
 
-1. Connect your GitHub repository to Render as a **Web Service**.
-2. **Environment:** `Python 3`
-3. **Build Command:** `pip install -r requirements.txt`
-4. **Start Command:** `gunicorn app:app`
+This project is configured for easy deployment on **Render** or **Heroku**.
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `gunicorn app:app`
 
 ## 📄 License
-This project is for educational and portfolio purposes. 
+This project is licensed under the MIT License.
+
+---
+*Built with ❤️ for Indian Railways travellers.*
